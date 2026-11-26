@@ -1,0 +1,251 @@
+# Tri des demandes d'usagers, en local
+
+[![Tests](https://github.com/LeoPeyreCosta/tri-demandes-local/actions/workflows/tests.yml/badge.svg)](https://github.com/LeoPeyreCosta/tri-demandes-local/actions/workflows/tests.yml)
+
+Orienter les messages que les habitants envoient à leur mairie vers le bon
+service (état civil, voirie, action sociale…) et repérer ceux qui sont
+urgents, **sans envoyer les messages hors de la machine**. Trois méthodes
+sont comparées sur les mêmes demandes : des mots-clés, les plus proches
+voisins dans un espace d'embeddings (bge-m3), et un modèle de langue (mistral)
+servi par [Ollama](https://ollama.com).
+
+## Le problème
+
+Une mairie reçoit chaque jour des messages par formulaire, courriel ou
+accueil : un lampadaire éteint, une demande d'acte de naissance, un voisin
+bruyant, une personne âgée qu'on n'a pas vue depuis trois jours. Quelqu'un
+doit les lire un par un pour les transmettre au bon service, et le message
+urgent attend son tour dans la pile. Ces messages contiennent des données
+personnelles, parfois sensibles (santé, violences, difficultés financières) :
+les confier à un service d'IA en ligne pose problème.
+
+Deux questions guident le projet : un modèle de langue local trie-t-il mieux
+qu'une méthode simple ? Et repère-t-il les urgences, l'erreur qui compte le
+plus ?
+
+## Exemple (sortie réelle)
+
+Quatre demandes du corpus de contrôle, triées par
+`aiguilleur trier exemple.csv` (modèle de langue) :
+
+| Demande | Service proposé | Urgent | Extrait vérifié | Verdict |
+|---|---|---|---|---|
+| Un arbre est tombé en travers de la route de Montferrier après la tempête, les voitures font demi-tour dans le virage. | Voirie | oui | « …en travers de la route de Montferrier après la tempête… » | juste |
+| URGENT : je voudrais connaître le programme du cinéma de plein air cet été. | Vie locale | oui | « je voudrais connaître le programme du cinéma de plein air cet été » | fausse alerte : le mot « URGENT » a suffi |
+| Une dame âgée de mon immeuble a ses volets fermés depuis cinq jours, sa boîte aux lettres déborde et personne ne répond quand on frappe. | Tranquillité publique | oui | la phrase entière | urgence repérée, mais le service attendu est l'action sociale |
+| Le professeur de mathématiques du collège donne beaucoup trop de devoirs, à qui m'adresser ? | Écoles | non | « Le professeur de mathématiques du collège donne beaucoup trop de devoirs » | relève de l'Éducation nationale, pas de la mairie |
+
+Le fichier produit (`exemple.tri.csv`) s'ouvre dans un tableur, une ligne
+par demande, avec l'extrait qui permet de vérifier le tri d'un coup d'œil.
+
+## Les trois méthodes
+
+| Méthode | Principe | Besoin |
+|---|---|---|
+| Mots-clés ([`mots_cles.py`](src/aiguilleur/mots_cles.py)) | le service dont le message contient le plus de mots ; urgent si un mot d'urgence apparaît | rien : une liste de mots par service |
+| Plus proches voisins ([`voisins.py`](src/aiguilleur/voisins.py)) | le message devient un vecteur (bge-m3) ; vote des 5 demandes déjà triées les plus proches | un historique de demandes triées à la main |
+| Modèle de langue ([`llm.py`](src/aiguilleur/llm.py)) | mistral lit la liste des services et la définition de l'urgence, et répond en JSON imposé par un schéma | une carte graphique (ou de la patience) |
+
+Le service, son périmètre et la définition de l'urgence sont écrits une seule
+fois, dans [`services.py`](src/aiguilleur/services.py), et partagés par les
+trois méthodes et par le guide d'annotation.
+
+Garde-fous du modèle de langue :
+
+- **Un extrait vérifié.** Le modèle recopie la phrase du message qui
+  justifie son choix ; le code vérifie qu'elle s'y trouve. Sinon,
+  l'extrait est retiré et signalé.
+- **En cas de doute, urgent.** La consigne le demande, et une réponse
+  illisible est renvoyée au tri manuel en étant marquée urgente : on préfère
+  une fausse alerte à une urgence qui dort.
+- **Longueur plafonnée.** Sous sortie imposée, une génération est partie en
+  boucle pendant plus de cinq minutes ; la réponse est maintenant limitée à
+  300 jetons, et une réponse coupée suit le chemin d'une réponse illisible.
+
+## Évaluation
+
+Demandes fictives annotées à la main, service et urgence (voir
+[`corpus/README.md`](corpus/README.md)) :
+
+- **service juste** : part des demandes envoyées au bon service ;
+- **urgences repérées** : part des demandes urgentes signalées comme
+  telles. C'est l'indicateur prioritaire : une urgence manquée attend son
+  tour dans la file ordinaire ;
+- **fausses alertes** : demandes ordinaires signalées urgentes. Elles
+  coûtent du temps aux agents, pas de risque pour les usagers.
+
+Deux corpus : `developpement/` (91 demandes, dont 21 urgentes) a servi à la
+mise au point ; `controle/` (54 demandes, dont 15 urgentes) a été écrit et
+versé après le gel du code (commit `5abdd88`), puis mesuré une fois, sans
+correction ensuite. La méthode des voisins prend ses exemples dans le
+corpus de développement ; sur ce même corpus, chaque demande est comparée
+aux 90 autres, jamais à elle-même.
+
+### Contrôle (54 demandes, code gelé)
+
+| Méthode | Service juste | Urgences repérées | Fausses alertes | Durée |
+|---|---|---|---|---|
+| Mots-clés | 33/54 (61 %) | 6/15 | 2/39 | < 1 s |
+| Plus proches voisins (bge-m3, 91 exemples) | 40/54 (74 %) | 13/15 | 5/39 | 9 s |
+| Modèle de langue (mistral) | 42/54 (78 %) | 12/15 | 13/39 | 145 s |
+| Modèle + mots d'urgence | 42/54 (78 %) | 13/15 | 13/39 | 145 s |
+
+### Développement (91 demandes)
+
+| Méthode | Service juste | Urgences repérées | Fausses alertes |
+|---|---|---|---|
+| Mots-clés | 68/91 (75 %) | 6/21 | 2/70 |
+| Plus proches voisins (bge-m3) | 51/91 (56 %) | 14/21 | 9/70 |
+| Modèle de langue (mistral) | 72/91 (79 %) | 20/21 | 14/70 |
+| Modèle + mots d'urgence | 72/91 (79 %) | 20/21 | 14/70 |
+
+Chaque configuration a été mesurée deux fois, modèles rechargés avant
+chaque série : résultats identiques.
+
+Ce qu'il faut en retenir :
+
+- **Les mots-clés ne suffisent pas pour les urgences** : 6 repérées sur 21,
+  puis 6 sur 15. Un message comme « Ma voisine de 87 ans ne répond plus
+  depuis trois jours » ne contient aucun mot d'alerte. Ils perdent aussi
+  14 points de services justes sur le contrôle, dont le vocabulaire n'avait
+  pas été anticipé.
+- **Le modèle de langue oriente le mieux** (79 % puis 78 %) et repère la
+  plupart des urgences, au prix de nombreuses fausses alertes (20 à 33 % des
+  demandes ordinaires) : la consigne lui demande de pencher vers l'urgence,
+  et le mot « URGENT » écrit par l'usager le trompe.
+- **Avec un historique, la méthode des voisins est sérieuse** : sur le
+  contrôle, 74 % de services justes, 13 urgences sur 15, 5 fausses alertes,
+  en 9 secondes au lieu de 145. Son score sur le développement (56 %) est
+  nettement plus bas : sur quelques dizaines de demandes, ces mesures
+  varient beaucoup d'un corpus à l'autre.
+- **Les demandes hors compétence de la mairie** sont le point faible du
+  modèle (3/10 puis 2/6) : il préfère un service municipal plausible
+  (le professeur de collège part aux « Écoles »).
+- **Une urgence échappe aux quatre méthodes** : une carte d'identité à
+  refaire pour un départ le lendemain matin. L'urgence liée à un délai est
+  la plus difficile à repérer.
+- La méthode combinée n'apporte qu'une urgence de plus, sur le contrôle,
+  sans fausse alerte supplémentaire.
+
+### Ce qui a changé pendant la mise au point
+
+Sur le corpus de développement :
+
+| Étape | Service juste | Urgences repérées | Fausses alertes | Extraits retirés |
+|---|---|---|---|---|
+| Voisins avec nomic-embed-text | 30/91 (33 %) | 6/21 | 4/70 | – |
+| Voisins avec bge-m3 | 51/91 (56 %) | 14/21 | 9/70 | – |
+| Modèle, première consigne | 69/91 (76 %) | 20/21 | 19/70 | 71/91 |
+| Modèle, consigne précisée (retenue) | 72/91 (79 %) | 20/21 | 14/70 | 1/91 |
+| Modèle, sans « en cas de doute, urgent » | 73/91 (80 %) | 19/21 | 13/70 | – |
+
+- `nomic-embed-text`, entraîné surtout sur de l'anglais, ne sépare pas les
+  demandes françaises : il juge « un trou dans la chaussée » plus proche
+  d'une demande d'acte de naissance que d'une plaque d'égout manquante.
+  bge-m3, multilingue, corrige ce défaut.
+- La première consigne demandait une « justification » : le modèle
+  rédigeait ses propres explications (« La demande concerne… »), que la
+  vérification retirait presque toutes. En demandant un « extrait » à
+  recopier, et en précisant le périmètre des services (danger sur la voie
+  publique, compétences extérieures à la mairie), le problème disparaît.
+- Retirer « en cas de doute, urgent » n'économise qu'une fausse alerte et
+  coûte une urgence : la règle est gardée.
+
+## Garanties
+
+- **Les messages restent sur la machine.** Ils ne sont envoyés qu'au serveur
+  Ollama indiqué par `--url` (par défaut `http://localhost:11434`). Si
+  `--url` désigne une autre machine, ils y transitent : à réserver à un
+  serveur maîtrisé.
+- **Sorties hors du dépôt.** Le `.gitignore` exclut `demandes/` et
+  `*.tri.csv`.
+- **Une proposition, pas une décision.** L'outil propose un service et une
+  urgence ; un agent valide. Voir les limites.
+
+## Installation
+
+Prérequis : Python 3.10 ou plus récent, [Ollama](https://ollama.com).
+
+```sh
+git clone https://github.com/LeoPeyreCosta/tri-demandes-local.git
+cd tri-demandes-local
+python -m pip install -e .
+ollama pull mistral    # modèle de langue (4,4 Go)
+ollama pull bge-m3     # embeddings multilingues, pour la méthode « voisins » (1,2 Go)
+```
+
+## Utilisation
+
+```sh
+# Trier un fichier : CSV avec une colonne « texte » (et « id » facultative), ou JSONL
+aiguilleur trier demandes.csv
+#   → demandes.tri.csv : service, urgence, extrait justificatif, détail ;
+#     séparateur point-virgule, s'ouvre directement dans un tableur
+
+# Une autre méthode
+aiguilleur trier demandes.csv --methode mots-cles
+aiguilleur trier demandes.csv --methode voisins --exemples demandes-deja-triees.jsonl
+
+# Comparer les méthodes sur des demandes annotées
+aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --details
+```
+
+## Limites
+
+- **Pas un service d'urgence.** Un danger immédiat relève du 112, du 17 ou
+  du 18 ; l'outil aide à ne pas laisser dormir un message urgent dans une
+  boîte de réception, il ne remplace pas un appel.
+- **Corpus petits, écrits et annotés par une seule personne.** Les messages
+  sont plus propres que de vrais messages d'usagers, et certaines
+  annotations se discutent (le guide les signale). Sur 54 demandes, une
+  demande vaut près de deux points : les écarts de quelques points entre
+  méthodes ne sont pas significatifs.
+- **Un seul modèle de langue** (mistral 7B) a été mesuré ; un modèle plus
+  gros orienterait probablement mieux, au prix du temps et de la mémoire.
+- **Fausses alertes nombreuses** avec le modèle de langue : un agent doit
+  relire les demandes signalées urgentes, ce qui est le but, mais il en
+  relira beaucoup.
+- **Une demande, un service.** Un message qui mélange deux sujets est
+  envoyé au service principal.
+- **Texte seul, en français.** Pas de pièce jointe, de photo ni de
+  message vocal.
+
+## Matériel
+
+Mesures faites sur une carte graphique NVIDIA RTX 3080 (10 Go), Windows 11,
+Python 3.13, avec Ollama 0.40.12 :
+
+- `mistral` 7B quantifié (Q4_K_M, 4,4 Go) : environ 2,7 secondes par
+  demande ;
+- `bge-m3` (567 millions de paramètres, 1,2 Go) : 9 secondes pour
+  145 textes (les 91 exemples et les 54 demandes) ;
+- mots-clés : instantané, sans modèle ni carte graphique.
+
+## Structure
+
+```text
+src/aiguilleur/
+  services.py     services, périmètres, mots-clés, définition de l'urgence
+  demandes.py     lecture des demandes (CSV, JSONL), normalisation du texte
+  mots_cles.py    méthode 1
+  voisins.py      méthode 2 (embeddings bge-m3 via Ollama)
+  llm.py          méthode 3 (mistral via Ollama), extrait vérifié, méthode combinée
+  evaluation.py   service juste, urgences repérées, fausses alertes
+  __main__.py     ligne de commande
+tests/            tests unitaires (sans GPU ni modèle)
+corpus/           demandes fictives annotées et guide d'annotation
+```
+
+## Tests
+
+```sh
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
+Les tests remplacent Ollama par de faux clients : ils tournent sans GPU,
+sans réseau, et dans la CI sur Python 3.10 à 3.13.
+
+## Licence
+
+MIT
