@@ -144,13 +144,44 @@ contrôle) :
 | Urgent si l'une ou l'autre le signale | 14/15 urgences, 16/39 fausses alertes | 20/21 urgences, 20/70 fausses alertes |
 
 Une organisation possible s'en déduit : les demandes où les deux méthodes
-s'accordent (la moitié à deux tiers) peuvent être transmises directement,
-avec une erreur sur dix environ ; les autres passent par un agent. Cette
-règle n'a aucun réglage, mais elle a été pensée après avoir vu le corpus de
-contrôle : elle reste à confirmer sur de nouvelles demandes.
+s'accordent (la moitié à deux tiers) sont transmises directement ; les
+autres passent par un agent. Cette règle n'a aucun réglage, mais elle a été
+pensée après avoir vu le premier corpus de contrôle : d'où le second.
+
+### Second contrôle : 36 demandes nouvelles
+
+Écrit après cette analyse, versé avant d'être mesuré (commit `a2c9de8`),
+mesuré une seule fois, modèles rechargés :
+
+| Méthode | Service juste | Urgences repérées | Fausses alertes |
+|---|---|---|---|
+| Mots-clés | 20/36 (56 %) | 3/11 | 2/25 |
+| Plus proches voisins | 25/36 (69 %) | 10/11 | 3/25 |
+| Modèle de langue | 24/36 (67 %) | 9/11 | 6/25 |
+| Modèle + mots d'urgence | 24/36 (67 %) | 9/11 | 7/25 |
+
+| Accord voisins / modèle | Second contrôle (36) |
+|---|---|
+| Même service proposé | 22 demandes (61 %), juste à **86 %** |
+| Services différents | 14 demandes : voisins justes à 43 %, modèle à 36 % |
+| Urgent si l'une ou l'autre le signale | **11/11 urgences**, 8/25 fausses alertes |
+
+- **La règle d'accord tient, en moins bien** : 86 % de services justes quand
+  les deux méthodes s'accordent (94 % au premier contrôle), soit environ une
+  erreur sur sept. Signaler l'urgence dès que l'une des deux la voit ne
+  laisse passer aucune urgence, au prix d'un tiers de fausses alertes.
+- **Le modèle de langue fait moins bien ici** (67 %, contre 78 à 80 % au
+  premier contrôle) : il envoie encore à la police municipale des dangers
+  qui relèvent d'autres services (grue de chantier, lampadaire renversé,
+  panier de basket décroché) et ne choisit jamais « hors compétence »
+  (0 sur 4 : carte Vitale, professeur de lycée, remerciements, compteur qui
+  fume). Ce sont les deux faiblesses déjà relevées ; aucune correction n'a
+  été faite après cette mesure.
+- **Les écarts entre corpus sont grands** (67 à 80 % pour le même modèle) :
+  sur quelques dizaines de demandes, chaque cas difficile pèse lourd.
 
 ```sh
-aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --methodes voisins,llm
+aiguilleur evaluer corpus/controle-2/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --details
 ```
 
 ### Ce qui a changé pendant la mise au point
