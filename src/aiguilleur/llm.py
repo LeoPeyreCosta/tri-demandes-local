@@ -52,7 +52,10 @@ class ClientLLM(Protocol):
 @dataclass
 class ClientOllama:
     modele: str = "mistral"
-    url: str = "http://localhost:11434"
+    #: 127.0.0.1 plutôt que localhost : sous Windows, localhost essaie d'abord
+    #: l'IPv6 (::1), où Ollama n'écoute pas, et chaque requête perd environ
+    #: 2 secondes avant de se rabattre sur l'IPv4.
+    url: str = "http://127.0.0.1:11434"
     delai: float = 300.0
     #: Réponses déjà obtenues : la méthode combinée réutilise celles du modèle seul.
     _cache: dict[tuple[str, str], dict] = field(default_factory=dict, init=False, repr=False)

@@ -30,7 +30,7 @@ class ClientEmbeddings(Protocol):
 @dataclass
 class EmbeddingsOllama:
     modele: str = "bge-m3"
-    url: str = "http://localhost:11434"
+    url: str = "http://127.0.0.1:11434"  # pas localhost : voir llm.py
     #: Préfixe ajouté à chaque texte (nomic-embed-text attend « classification: » ;
     #: bge-m3 n'en demande pas).
     prefixe: str = ""

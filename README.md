@@ -89,9 +89,9 @@ aux 90 autres, jamais à elle-même.
 | Méthode | Service juste | Urgences repérées | Fausses alertes | Durée |
 |---|---|---|---|---|
 | Mots-clés | 33/54 (61 %) | 6/15 | 2/39 | < 1 s |
-| Plus proches voisins (bge-m3, 91 exemples) | 40/54 (74 %) | 13/15 | 5/39 | 9 s |
-| Modèle de langue (mistral) | 42/54 (78 %) | 12/15 | 13/39 | 145 s |
-| Modèle + mots d'urgence | 42/54 (78 %) | 13/15 | 13/39 | 145 s |
+| Plus proches voisins (bge-m3, 91 exemples) | 40/54 (74 %) | 13/15 | 5/39 | 7 s |
+| Modèle de langue (mistral) | 42/54 (78 %) | 12/15 | 13/39 | 29 s |
+| Modèle + mots d'urgence | 42/54 (78 %) | 13/15 | 13/39 | 29 s |
 
 ### Développement (91 demandes)
 
@@ -121,7 +121,7 @@ Ce qu'il faut en retenir :
   et le mot « URGENT » écrit par l'usager le trompe.
 - **Avec un historique, la méthode des voisins est sérieuse** : sur le
   contrôle, 74 % de services justes, 13 urgences sur 15, 5 fausses alertes,
-  en 9 secondes au lieu de 145. Son score sur le développement (56 %) est
+  en 7 secondes au lieu de 29. Son score sur le développement (56 %) est
   nettement plus bas : sur quelques dizaines de demandes, ces mesures
   varient beaucoup d'un corpus à l'autre.
 - **Les demandes hors compétence de la mairie** sont le point faible du
@@ -219,7 +219,7 @@ demande ne se voit jamais en exemple).
   voirie ne progresse pas nettement. Il est réparti sur les autres
   services.
 - **Le coût** : il faut un historique de demandes triées, comme pour les
-  voisins, et le temps du modèle (environ 3 secondes par demande).
+  voisins, et le temps du modèle (0,7 seconde par demande).
 
 ```sh
 aiguilleur evaluer corpus/controle-2/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --methodes voisins,llm,llm+exemples
@@ -252,7 +252,7 @@ Sur le corpus de développement :
 ## Garanties
 
 - **Les messages restent sur la machine.** Ils ne sont envoyés qu'au serveur
-  Ollama indiqué par `--url` (par défaut `http://localhost:11434`). Si
+  Ollama indiqué par `--url` (par défaut `http://127.0.0.1:11434`). Si
   `--url` désigne une autre machine, ils y transitent : à réserver à un
   serveur maîtrisé.
 - **Sorties hors du dépôt.** Le `.gitignore` exclut `demandes/` et
@@ -316,11 +316,19 @@ aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpemen
 Mesures faites sur une carte graphique NVIDIA RTX 3080 (10 Go), Windows 11,
 Python 3.13, avec Ollama 0.40.12 :
 
-- `mistral` 7B quantifié (Q4_K_M, 4,4 Go) : environ 2,7 secondes par
-  demande ;
-- `bge-m3` (567 millions de paramètres, 1,2 Go) : 9 secondes pour
-  145 textes (les 91 exemples et les 54 demandes) ;
+- `mistral` 7B quantifié (Q4_K_M, 4,4 Go) : environ 0,5 seconde par
+  demande, 0,7 avec les exemples ;
+- `bge-m3` (567 millions de paramètres, 1,2 Go) : 7 secondes pour
+  145 textes (les 91 exemples et les 54 demandes), chargement du modèle
+  compris ;
 - mots-clés : instantané, sans modèle ni carte graphique.
+
+Ces durées ont été mesurées après avoir remplacé `localhost` par
+`127.0.0.1` dans l'adresse d'Ollama : sous Windows, `localhost` essaie
+d'abord l'IPv6 (`::1`), où Ollama n'écoute pas, et chaque requête perdait
+environ 2 secondes (2,7 secondes par demande au lieu de 0,5). Les trois
+corpus ont été re-mesurés à cette occasion, modèles rechargés : résultats
+identiques à ceux publiés plus haut, pour les cinq méthodes.
 
 ## Structure
 
