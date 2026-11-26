@@ -1,0 +1,112 @@
+"""Ligne de commande.
+
+    aiguilleur trier demandes.csv
+    aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpement/demandes.jsonl
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+from .demandes import Demande, Trieur, lire_demandes
+from .evaluation import details, evaluer, tableau_comparatif, tableau_par_service
+from .llm import ClientOllama, TrieurCombine, TrieurLLM
+from .mots_cles import TrieurMotsCles
+from .services import PAR_CODE
+from .voisins import EmbeddingsOllama, TrieurVoisins
+
+METHODES = ("mots-cles", "voisins", "llm", "llm+mots-cles")
+
+
+_CLIENTS: dict[tuple[str, str], ClientOllama] = {}
+
+
+def _trieur(nom: str, args: argparse.Namespace) -> Trieur:
+    if nom == "mots-cles":
+        return TrieurMotsCles()
+    if nom == "voisins":
+        if not args.exemples:
+            sys.exit("La méthode « voisins » a besoin de demandes déjà triées : --exemples FICHIER")
+        return TrieurVoisins(lire_demandes(args.exemples), EmbeddingsOllama(url=args.url))
+    if nom not in ("llm", "llm+mots-cles"):
+        sys.exit(f"Méthode inconnue : {nom} (choix : {', '.join(METHODES)})")
+    cle = (args.modele, args.url)
+    if cle not in _CLIENTS:  # un seul client : « llm+mots-cles » réutilise les réponses de « llm »
+        client = ClientOllama(modele=args.modele, url=args.url)
+        if not client.disponible():
+            sys.exit(f"Ollama est injoignable sur {args.url}. Lancez « ollama serve ».")
+        _CLIENTS[cle] = client
+    return TrieurLLM(_CLIENTS[cle]) if nom == "llm" else TrieurCombine(_CLIENTS[cle])
+
+
+def _commande_trier(args: argparse.Namespace) -> None:
+    source = Path(args.fichier)
+    demandes = lire_demandes(source)
+    tris = _trieur(args.methode, args).trier(demandes)
+    sortie = Path(args.sortie) if args.sortie else source.with_name(f"{source.stem}.tri.csv")
+    # Point-virgule et BOM : le fichier s'ouvre directement dans un tableur français.
+    with sortie.open("w", encoding="utf-8-sig", newline="") as fichier:
+        ecrivain = csv.writer(fichier, delimiter=";")
+        ecrivain.writerow(["id", "service", "libelle", "urgent", "justification", "detail", "texte"])
+        for demande, tri in zip(demandes, tris):
+            ecrivain.writerow([
+                demande.id, tri.service, PAR_CODE[tri.service].libelle, "oui" if tri.urgent else "non",
+                tri.justification, tri.detail, demande.texte,
+            ])
+    urgentes = sum(t.urgent for t in tris)
+    print(f"{len(tris)} demandes triées ({args.methode}) → {sortie} ; {urgentes} signalées urgentes.")
+    print("Les urgences sont à vérifier en premier ; le tri reste une proposition à valider.")
+
+
+def _commande_evaluer(args: argparse.Namespace) -> None:
+    demandes: list[Demande] = lire_demandes(args.fichier)
+    noms = args.methodes.split(",")
+    if "voisins" in noms and not args.exemples:
+        noms.remove("voisins")
+        print("(méthode « voisins » ignorée : indiquez --exemples)\n")
+    rapports = [evaluer(demandes, _trieur(nom, args)) for nom in noms]
+    if args.exemples and Path(args.exemples).resolve() == Path(args.fichier).resolve():
+        print("(voisins : chaque demande est comparée aux autres, jamais à elle-même)\n")
+    print(tableau_comparatif(rapports))
+    print()
+    print(tableau_par_service(rapports))
+    if args.details:
+        for rapport in rapports:
+            print()
+            print(details(rapport))
+
+
+def main(argv: list[str] | None = None) -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(
+        prog="aiguilleur",
+        description="Tri des demandes adressées à une mairie, 100 % local : service destinataire et urgence.",
+    )
+    commun = argparse.ArgumentParser(add_help=False)
+    commun.add_argument("--modele", default="mistral", help="modèle Ollama (défaut : mistral)")
+    commun.add_argument("--url", default="http://localhost:11434", help="adresse du serveur Ollama")
+    commun.add_argument("--exemples", help="demandes déjà triées (JSONL ou CSV) pour la méthode « voisins »")
+    sous = parser.add_subparsers(dest="commande", required=True)
+
+    p = sous.add_parser("trier", parents=[commun], help="trier un fichier de demandes")
+    p.add_argument("fichier", help="CSV (colonne « texte ») ou JSONL")
+    p.add_argument("--methode", default="llm", choices=METHODES)
+    p.add_argument("-o", "--sortie", help="fichier CSV de sortie")
+    p.set_defaults(fonction=_commande_trier)
+
+    p = sous.add_parser("evaluer", parents=[commun], help="comparer les méthodes sur des demandes annotées")
+    p.add_argument("fichier", help="demandes annotées (JSONL)")
+    p.add_argument("--methodes", default=",".join(METHODES), help=f"parmi {', '.join(METHODES)}")
+    p.add_argument("--details", action="store_true")
+    p.set_defaults(fonction=_commande_evaluer)
+
+    args = parser.parse_args(argv)
+    args.fonction(args)
+
+
+if __name__ == "__main__":
+    main()
