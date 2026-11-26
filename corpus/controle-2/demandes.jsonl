@@ -1,0 +1,36 @@
+{"id": "ct2-001", "service": "ETAT_CIVIL", "urgent": false, "texte": "Bonjour, il me faut une copie de mon acte de mariage pour mon dossier de retraite, on peut la recevoir par courriel ?"}
+{"id": "ct2-002", "service": "ETAT_CIVIL", "urgent": true, "texte": "Notre fils est né lundi à la clinique et nous sommes déjà jeudi. Combien de temps a-t-on pour le déclarer ? On n'a encore rien fait.", "note": "délai légal de déclaration de naissance qui expire"}
+{"id": "ct2-003", "service": "ETAT_CIVIL", "urgent": false, "texte": "Je souhaite changer le nom de famille de mes enfants, quelle est la procédure ?"}
+{"id": "ct2-004", "service": "ETAT_CIVIL", "urgent": false, "texte": "Nous voulons nous marier en septembre dans votre commune, mais aucun de nous deux n'y habite. C'est possible si mes parents y vivent ?"}
+{"id": "ct2-005", "service": "URBANISME", "urgent": true, "texte": "Une grue a été montée sur le chantier voisin sans aucun panneau d'autorisation et elle tourne au-dessus de la cour de l'école maternelle.", "note": "autorisation de chantier ; l'école n'est que le lieu"}
+{"id": "ct2-006", "service": "URBANISME", "urgent": false, "texte": "Mon permis de construire vient d'être accordé, combien de temps est-il valable ?"}
+{"id": "ct2-007", "service": "URBANISME", "urgent": false, "texte": "Puis-je faire creuser une piscine de 25 m² dans mon jardin sans aucune déclaration ?"}
+{"id": "ct2-008", "service": "URBANISME", "urgent": false, "texte": "Je voudrais consulter le plan local d'urbanisme pour savoir si mon terrain est en zone inondable."}
+{"id": "ct2-009", "service": "VOIRIE", "urgent": true, "texte": "Une bouche d'incendie fuit au coin de la rue des Écoles, l'eau coule sur la chaussée depuis hier et commence à geler."}
+{"id": "ct2-010", "service": "VOIRIE", "urgent": false, "texte": "Pourriez-vous tracer un passage piéton devant la crèche des Lucioles ?", "note": "la crèche n'est que le lieu"}
+{"id": "ct2-011", "service": "VOIRIE", "urgent": false, "texte": "Les racines d'un pin ont soulevé l'enrobé de la piste cyclable de l'avenue de l'Europe."}
+{"id": "ct2-012", "service": "VOIRIE", "urgent": true, "texte": "Un lampadaire a été renversé par le vent sur le parking du supermarché et des câbles électriques pendent par terre."}
+{"id": "ct2-013", "service": "DECHETS", "urgent": false, "texte": "On nous a volé notre bac jaune, comment en obtenir un nouveau ?"}
+{"id": "ct2-014", "service": "DECHETS", "urgent": false, "texte": "Où peut-on déposer des pots de peinture et des batteries usagées ?"}
+{"id": "ct2-015", "service": "DECHETS", "urgent": true, "texte": "Un tas d'ordures brûle à côté des conteneurs de la résidence et la fumée entre dans les appartements.", "note": "relève d'abord des pompiers, mais le dépôt est un sujet de collecte ; urgent"}
+{"id": "ct2-016", "service": "DECHETS", "urgent": false, "texte": "Le ramassage des sapins de Noël est-il prévu cette année ?"}
+{"id": "ct2-017", "service": "EDUCATION", "urgent": false, "texte": "Ma fille est en situation de handicap, la cantine peut-elle adapter la texture de ses repas ?"}
+{"id": "ct2-018", "service": "EDUCATION", "urgent": true, "texte": "Le portail de l'école élémentaire Jean-Jaurès ne ferme plus : ce matin, deux enfants sont sortis seuls pendant la récréation."}
+{"id": "ct2-019", "service": "EDUCATION", "urgent": false, "texte": "Quand ouvrent les inscriptions au centre de loisirs pour cet été ?"}
+{"id": "ct2-020", "service": "EDUCATION", "urgent": false, "texte": "Je n'ai pas reçu la facture de garderie du mois de janvier."}
+{"id": "ct2-021", "service": "SOCIAL", "urgent": true, "texte": "Mon père de 90 ans n'a plus de chauffage depuis la coupure de gaz d'hier et il refuse de quitter sa maison."}
+{"id": "ct2-022", "service": "SOCIAL", "urgent": false, "texte": "Le CCAS aide-t-il à financer le permis de conduire d'un jeune qui cherche du travail ?"}
+{"id": "ct2-023", "service": "SOCIAL", "urgent": false, "texte": "Je viens de perdre mon emploi et je ne peux plus payer la cantine de mes enfants, existe-t-il une aide ?", "note": "demande d'aide financière ; la cantine n'est que l'objet"}
+{"id": "ct2-024", "service": "SOCIAL", "urgent": true, "texte": "Ma voisine âgée a été retrouvée hier soir sur le palier, perdue, elle ne savait plus où elle habitait. Elle vit seule."}
+{"id": "ct2-025", "service": "TRANQUILLITE", "urgent": false, "texte": "Un chantier commence tous les jours à 6 heures du matin avec des marteaux-piqueurs."}
+{"id": "ct2-026", "service": "TRANQUILLITE", "urgent": false, "texte": "Des voitures font la course la nuit sur le boulevard de la Liberté."}
+{"id": "ct2-027", "service": "TRANQUILLITE", "urgent": true, "texte": "Un homme ivre tape sur les portes des voisins depuis une heure et crie qu'il va tout casser."}
+{"id": "ct2-028", "service": "TRANQUILLITE", "urgent": false, "texte": "Une camionnette occupe la place de livraison depuis trois semaines, avec un pneu crevé."}
+{"id": "ct2-029", "service": "VIE_LOCALE", "urgent": false, "texte": "Notre club de pétanque voudrait organiser un concours sur la place du village en juin, à qui faire la demande ?", "note": "manifestation associative ; la place n'est que le lieu"}
+{"id": "ct2-030", "service": "VIE_LOCALE", "urgent": false, "texte": "La médiathèque propose-t-elle des cours d'informatique pour les seniors ?"}
+{"id": "ct2-031", "service": "VIE_LOCALE", "urgent": false, "texte": "URGENT !! le gymnase est-il ouvert pendant les vacances de printemps ?", "note": "marqué URGENT, simple question d'horaires"}
+{"id": "ct2-032", "service": "VIE_LOCALE", "urgent": true, "texte": "Le panier de basket du city-stade s'est à moitié décroché et pend au-dessus du terrain, des ados jouent dessous."}
+{"id": "ct2-033", "service": "AUTRE", "urgent": false, "texte": "Ma carte Vitale ne fonctionne plus, où dois-je la refaire ?", "note": "assurance maladie"}
+{"id": "ct2-034", "service": "AUTRE", "urgent": false, "texte": "Le professeur principal de mon fils au lycée ne répond pas à mes messages.", "note": "Éducation nationale"}
+{"id": "ct2-035", "service": "AUTRE", "urgent": false, "texte": "Merci à l'équipe de la médiathèque pour l'atelier de dimanche, mes enfants ont adoré !", "note": "remerciements"}
+{"id": "ct2-036", "service": "AUTRE", "urgent": true, "texte": "De la fumée sort du compteur électrique dans le hall de notre immeuble.", "note": "secours et distributeur, mais urgent"}

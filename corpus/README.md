@@ -9,12 +9,16 @@ Les personnes, les adresses et les situations sont inventées. Les organismes
 publics cités (CAF, ANTS, ANTAI, Éducation nationale) le sont dans leur rôle
 générique, pour annoncer qu'une demande ne relève pas de la mairie.
 
-## Deux sous-corpus
+## Trois sous-corpus
 
 | Fichier | Demandes | Urgentes | Rôle |
 |---|---:|---:|---|
 | `developpement/demandes.jsonl` | 91 | 21 | mise au point ; sert aussi d'exemples à la méthode « plus proches voisins » |
 | `controle/demandes.jsonl` | 54 | 15 | écrit et annoté après le gel du code, évalué tel quel |
+| `controle-2/demandes.jsonl` | 36 | 11 | second contrôle, écrit après l'analyse de l'accord entre méthodes, évalué une seule fois |
+
+Le second contrôle sert à vérifier, sur des demandes nouvelles, l'analyse de
+l'accord entre les voisins et le modèle, pensée après avoir vu le premier.
 
 Les chiffres du développement sont optimistes pour le modèle de langue : la
 description des services lui a été précisée après une première mesure sur ce
