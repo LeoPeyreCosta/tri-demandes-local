@@ -1,0 +1,91 @@
+{"id": "dev-001", "service": "ETAT_CIVIL", "urgent": false, "texte": "Bonjour, je souhaiterais obtenir une copie intégrale de mon acte de naissance pour un dossier de mariage. Je suis née dans votre commune le 4 mars 1992. Merci de m'indiquer la marche à suivre."}
+{"id": "dev-002", "service": "ETAT_CIVIL", "urgent": true, "texte": "Mon père est mort cette nuit chez lui, rue des Écoles. Le médecin est passé ce matin. Que dois-je faire pour la déclaration et pour l'inhumation ? Je suis perdue."}
+{"id": "dev-003", "service": "ETAT_CIVIL", "urgent": false, "texte": "bjr je voudrais savoir si il faut prendre rdv pour refaire ma carte d'identité ou si on peut venir directement. merci"}
+{"id": "dev-004", "service": "ETAT_CIVIL", "urgent": false, "texte": "Nous souhaitons nous pacser au mois de juin. Faut-il passer par la mairie ou par un notaire, et quelles pièces sont demandées ?"}
+{"id": "dev-005", "service": "ETAT_CIVIL", "urgent": false, "texte": "Je viens d'emménager dans la commune et je voudrais m'inscrire sur les listes électorales. Au passage, quel jour passe le camion des poubelles dans le quartier des Aubes ?", "note": "deux demandes : la principale est l'inscription électorale"}
+{"id": "dev-006", "service": "ETAT_CIVIL", "urgent": false, "texte": "URGENT !!! Mon passeport est périmé et je pars en voyage dans trois semaines. Est-ce qu'il reste des rendez-vous ?", "note": "marqué URGENT, délai de trois semaines"}
+{"id": "dev-007", "service": "ETAT_CIVIL", "urgent": true, "texte": "Notre mariage est après-demain et je m'aperçois que l'extrait d'acte de naissance de mon fiancé date de plus de trois mois. Il est né à Lyon. Que pouvons-nous faire d'ici là ?"}
+{"id": "dev-008", "service": "ETAT_CIVIL", "urgent": false, "texte": "Bonjour, ma grand-mère repose au cimetière communal et la concession arrive à échéance l'an prochain. Comment la renouveler ?"}
+{"id": "dev-009", "service": "ETAT_CIVIL", "urgent": false, "texte": "Mon fils aura 16 ans le mois prochain, il doit se faire recenser. Peut-on le faire en ligne ?"}
+{"id": "dev-010", "service": "ETAT_CIVIL", "urgent": false, "texte": "Je dois faire établir une attestation d'accueil pour ma sœur qui vient du Maroc en juillet. Quels documents dois-je apporter ?"}
+{"id": "dev-011", "service": "URBANISME", "urgent": false, "texte": "Nous voulons installer un abri de jardin de 12 m² au fond de notre terrain. Faut-il une déclaration préalable ou un permis ?"}
+{"id": "dev-012", "service": "URBANISME", "urgent": false, "texte": "Mon voisin construit une extension qui dépasse largement la hauteur de sa maison, je pense qu'il n'a aucune autorisation. Pouvez-vous vérifier ?"}
+{"id": "dev-013", "service": "URBANISME", "urgent": false, "texte": "J'ai déposé une déclaration préalable pour changer mes fenêtres il y a deux mois et je n'ai aucune nouvelle. Le silence vaut-il accord ?"}
+{"id": "dev-014", "service": "URBANISME", "urgent": false, "texte": "Bonjour, je souhaite acheter un terrain chemin des Vignes. Est-il constructible ? Pouvez-vous me délivrer un certificat d'urbanisme ?"}
+{"id": "dev-015", "service": "URBANISME", "urgent": true, "texte": "Le mur de la maison abandonnée au 8 rue Pasteur penche sur le trottoir, des pierres sont tombées hier soir. Les enfants passent par là pour aller à l'école.", "note": "bâtiment privé menaçant ruine : procédure de mise en sécurité, urbanisme"}
+{"id": "dev-016", "service": "URBANISME", "urgent": false, "texte": "Pouvez-vous m'envoyer l'extrait du plan cadastral de ma parcelle AB 214 ? J'en ai besoin pour mon notaire."}
+{"id": "dev-017", "service": "URBANISME", "urgent": false, "texte": "Je voudrais repeindre ma façade en ocre. Y a-t-il des couleurs imposées dans le centre ancien ?"}
+{"id": "dev-018", "service": "URBANISME", "urgent": false, "texte": "Notre permis de construire a été refusé et nous ne comprenons pas le motif. Pouvons-nous rencontrer la personne qui a instruit le dossier ?"}
+{"id": "dev-019", "service": "URBANISME", "urgent": false, "texte": "Est-ce que j'ai le droit de poser des panneaux solaires sur mon toit sans rien demander ?", "note": "« panneaux » n'est pas de la signalisation"}
+{"id": "dev-020", "service": "URBANISME", "urgent": false, "texte": "Ma voisine a mis une piscine hors-sol de 30 m² dans son jardin sans rien déclarer, c'est légal ?"}
+{"id": "dev-021", "service": "VOIRIE", "urgent": true, "texte": "Un énorme trou s'est formé sur la chaussée avenue de la Gare, juste après le rond-point. Une voiture a déjà crevé ce matin et la nuit on ne le voit pas du tout."}
+{"id": "dev-022", "service": "VOIRIE", "urgent": false, "texte": "Le lampadaire devant le 12 rue des Acacias clignote depuis une semaine."}
+{"id": "dev-023", "service": "VOIRIE", "urgent": true, "texte": "Une grosse branche du platane de la place du Marché est fendue et pend au-dessus du parking. Avec le vent annoncé ce soir, elle peut tomber sur quelqu'un."}
+{"id": "dev-024", "service": "VOIRIE", "urgent": true, "texte": "Les feux du carrefour entre l'avenue Jean-Jaurès et la route de Mende sont éteints depuis ce matin. Les voitures passent n'importe comment, j'ai failli me faire renverser."}
+{"id": "dev-025", "service": "VOIRIE", "urgent": false, "texte": "Serait-il possible de tondre le square Marcel-Pagnol ? L'herbe est si haute que les enfants ne peuvent plus jouer."}
+{"id": "dev-026", "service": "VOIRIE", "urgent": false, "texte": "Des tags injurieux ont été peints cette nuit sur le mur de la salle polyvalente, côté parking.", "note": "la salle n'est que le lieu : nettoyage des tags"}
+{"id": "dev-027", "service": "VOIRIE", "urgent": true, "texte": "Il manque la plaque d'égout au coin de la rue Basse et de la rue du Four, il y a un trou béant au milieu du passage piéton."}
+{"id": "dev-028", "service": "VOIRIE", "urgent": false, "texte": "Les trottoirs de la rue des Lilas sont couverts de crottes de chien, c'est devenu insupportable."}
+{"id": "dev-029", "service": "VOIRIE", "urgent": false, "texte": "Pourriez-vous installer un banc à l'arrêt de bus de la mairie ? Beaucoup de personnes âgées attendent debout."}
+{"id": "dev-030", "service": "VOIRIE", "urgent": true, "texte": "Le panneau stop à la sortie du lotissement Les Cigales a été arraché par une voiture, il est couché dans le fossé. Les gens sortent sans s'arrêter sur la départementale."}
+{"id": "dev-031", "service": "DECHETS", "urgent": false, "texte": "Le camion n'est pas passé ramasser les sacs jaunes cette semaine dans notre rue."}
+{"id": "dev-032", "service": "DECHETS", "urgent": false, "texte": "Comment se débarrasser d'un vieux canapé ? Il y a un ramassage des encombrants ?"}
+{"id": "dev-033", "service": "DECHETS", "urgent": false, "texte": "Quelqu'un a laissé des sacs de gravats et un frigo au bord du chemin des Vignes, à côté du ruisseau."}
+{"id": "dev-034", "service": "DECHETS", "urgent": false, "texte": "Mon bac d'ordures ménagères a été cassé par le camion de collecte, le couvercle est arraché."}
+{"id": "dev-035", "service": "DECHETS", "urgent": false, "texte": "Quels sont les horaires de la déchetterie le dimanche ?"}
+{"id": "dev-036", "service": "DECHETS", "urgent": true, "texte": "Des bidons d'huile et de produits chimiques ont été abandonnés dans le fossé derrière l'école Pasteur. Ils fuient et ça sent très fort jusque dans la cour.", "note": "dépôt sauvage dangereux, l'école n'est que le lieu"}
+{"id": "dev-037", "service": "DECHETS", "urgent": false, "texte": "Peut-on avoir un composteur gratuit ? J'ai vu que la commune en distribuait."}
+{"id": "dev-038", "service": "DECHETS", "urgent": false, "texte": "Je voudrais un deuxième bac de tri, nous sommes six à la maison."}
+{"id": "dev-039", "service": "DECHETS", "urgent": false, "texte": "Les conteneurs à verre de la place de l'Église débordent depuis dix jours, il y a des bouteilles partout par terre."}
+{"id": "dev-040", "service": "DECHETS", "urgent": false, "texte": "est ce que les pots de yaourt vont dans le sac jaune ??"}
+{"id": "dev-041", "service": "EDUCATION", "urgent": false, "texte": "Je souhaite inscrire mon fils en petite section à la rentrée prochaine. Quelles démarches dois-je faire à la mairie ?"}
+{"id": "dev-042", "service": "EDUCATION", "urgent": false, "texte": "Ma fille est allergique à l'arachide. Comment mettre en place un protocole pour qu'elle puisse manger à la cantine ?"}
+{"id": "dev-043", "service": "EDUCATION", "urgent": false, "texte": "Nous déménageons dans le quartier des Garrigues et souhaitons que notre fille reste à l'école Jean-Moulin jusqu'à la fin de l'année. Est-ce possible ?"}
+{"id": "dev-044", "service": "EDUCATION", "urgent": true, "texte": "Le chauffage de l'école maternelle Pasteur ne marche plus depuis lundi. Les enfants gardent leurs manteaux en classe, il fait 14 degrés."}
+{"id": "dev-045", "service": "EDUCATION", "urgent": false, "texte": "Quels sont les tarifs de la garderie du matin selon le quotient familial ?"}
+{"id": "dev-046", "service": "EDUCATION", "urgent": true, "texte": "Mon fils est rentré du déjeuner avec des plaques et du mal à respirer, on lui a servi un plat avec des noix malgré son allergie. Il est aux urgences. Je veux savoir ce qu'il a mangé ce midi à la cantine."}
+{"id": "dev-047", "service": "EDUCATION", "urgent": false, "texte": "Il reste des places au centre de loisirs pendant les vacances de février ?"}
+{"id": "dev-048", "service": "EDUCATION", "urgent": false, "texte": "Pourquoi le menu de la cantine affiche-t-il du poisson pané trois fois par mois ? Les parents d'élèves demandent plus de produits frais."}
+{"id": "dev-049", "service": "EDUCATION", "urgent": false, "texte": "Je voudrais savoir si l'accueil du soir après l'école ferme à 18 h 30 ou à 19 h."}
+{"id": "dev-050", "service": "EDUCATION", "urgent": false, "texte": "Bonjour, peut-on payer la cantine par prélèvement automatique ?"}
+{"id": "dev-051", "service": "SOCIAL", "urgent": true, "texte": "Ma voisine de 87 ans vit seule et je ne l'ai pas vue depuis trois jours. Ses volets restent fermés et elle ne répond pas au téléphone."}
+{"id": "dev-052", "service": "SOCIAL", "urgent": false, "texte": "Depuis notre séparation, j'ai du mal à payer mes factures. Existe-t-il des aides de la commune ?"}
+{"id": "dev-053", "service": "SOCIAL", "urgent": true, "texte": "On doit être expulsés demain matin avec mes deux enfants, l'huissier est passé. Je ne sais pas où aller ce soir."}
+{"id": "dev-054", "service": "SOCIAL", "urgent": false, "texte": "Comment faire une demande de logement social ? Nous sommes quatre dans un deux-pièces."}
+{"id": "dev-055", "service": "SOCIAL", "urgent": false, "texte": "Ma mère sort de l'hôpital la semaine prochaine et ne peut plus faire ses courses. Le portage de repas est-il possible ?"}
+{"id": "dev-056", "service": "SOCIAL", "urgent": true, "texte": "Un homme dort dehors sous le porche de l'église depuis plusieurs nuits. Il fait moins 3 la nuit et il tousse beaucoup."}
+{"id": "dev-057", "service": "SOCIAL", "urgent": false, "texte": "Bonjour, je n'ai plus d'adresse fixe depuis deux mois et j'ai besoin d'une adresse pour recevoir mon courrier administratif."}
+{"id": "dev-058", "service": "SOCIAL", "urgent": false, "texte": "Quelles sont les conditions pour avoir accès à l'épicerie solidaire ?"}
+{"id": "dev-059", "service": "SOCIAL", "urgent": false, "texte": "Mon père a la maladie d'Alzheimer et vit seul. Je cherche une aide à domicile, à qui m'adresser ?"}
+{"id": "dev-060", "service": "SOCIAL", "urgent": true, "texte": "J'ai 79 ans, le chauffage de mon logement HLM est en panne depuis quatre jours, il fait 12 degrés chez moi et le bailleur ne répond pas."}
+{"id": "dev-061", "service": "SOCIAL", "urgent": true, "texte": "Mon conjoint me frappe, je ne sais pas à qui m'adresser et je ne peux pas appeler de chez moi. J'écris depuis le téléphone d'une amie."}
+{"id": "dev-062", "service": "TRANQUILLITE", "urgent": false, "texte": "Mes voisins du dessus font la fête jusqu'à 4 heures du matin tous les week-ends, musique à fond."}
+{"id": "dev-063", "service": "TRANQUILLITE", "urgent": false, "texte": "Une voiture sans plaques est garée depuis deux mois sur le parking de la résidence Les Pins, les pneus sont crevés."}
+{"id": "dev-064", "service": "TRANQUILLITE", "urgent": false, "texte": "Des jeunes font du rodéo en moto tous les soirs dans le quartier de la Croix-d'Argent."}
+{"id": "dev-065", "service": "TRANQUILLITE", "urgent": false, "texte": "Un camion de livraison se gare tous les matins sur le passage piéton devant la boulangerie."}
+{"id": "dev-066", "service": "TRANQUILLITE", "urgent": false, "texte": "Le chien de mon voisin aboie toute la journée quand il n'est pas là."}
+{"id": "dev-067", "service": "TRANQUILLITE", "urgent": true, "texte": "Il y a une bagarre en ce moment devant le bar de la place, un homme est au sol."}
+{"id": "dev-068", "service": "TRANQUILLITE", "urgent": true, "texte": "Un chien sans collier tourne depuis ce matin près de l'école des Aubes, il grogne sur les passants et il a l'air agressif."}
+{"id": "dev-069", "service": "TRANQUILLITE", "urgent": false, "texte": "Plusieurs voitures se garent sur la place réservée aux personnes handicapées devant la pharmacie."}
+{"id": "dev-070", "service": "TRANQUILLITE", "urgent": true, "texte": "Depuis une semaine, des gens squattent le local désaffecté derrière la gare et font du feu à l'intérieur."}
+{"id": "dev-071", "service": "TRANQUILLITE", "urgent": false, "texte": "La police municipale peut-elle surveiller ma maison pendant mes vacances ? J'ai entendu parler de l'opération tranquillité vacances."}
+{"id": "dev-072", "service": "VIE_LOCALE", "urgent": false, "texte": "Je voudrais réserver la salle des fêtes pour le baptême de mon fils le 12 avril. Quel est le tarif pour les habitants ?"}
+{"id": "dev-073", "service": "VIE_LOCALE", "urgent": false, "texte": "Notre troupe de théâtre amateur souhaite demander une subvention pour l'an prochain. Quelle est la date limite ?"}
+{"id": "dev-074", "service": "VIE_LOCALE", "urgent": false, "texte": "Quels sont les horaires de la médiathèque pendant les vacances de Noël ?"}
+{"id": "dev-075", "service": "VIE_LOCALE", "urgent": false, "texte": "URGENT : la piscine municipale est-elle ouverte le lundi de Pâques ?", "note": "marqué URGENT, simple question d'horaires"}
+{"id": "dev-076", "service": "VIE_LOCALE", "urgent": false, "texte": "Le club de basket n'a plus de créneau au gymnase le mercredi, comment en obtenir un ?"}
+{"id": "dev-077", "service": "VIE_LOCALE", "urgent": false, "texte": "Est-il possible de tenir un stand au forum des associations en septembre ?"}
+{"id": "dev-078", "service": "VIE_LOCALE", "urgent": true, "texte": "Le toit du gymnase Coubertin fuit sur le terrain : ce soir deux joueurs ont glissé sur la flaque et l'un s'est blessé au genou. Le tournoi de samedi doit avoir lieu là."}
+{"id": "dev-079", "service": "VIE_LOCALE", "urgent": false, "texte": "J'ai perdu ma carte de la médiathèque, comment en refaire une ?"}
+{"id": "dev-080", "service": "VIE_LOCALE", "urgent": false, "texte": "Pourquoi la fête de la musique n'est-elle plus organisée place de la République ?"}
+{"id": "dev-081", "service": "VIE_LOCALE", "urgent": false, "texte": "Les vestiaires du stade municipal sont sales et les douches sont froides depuis la rentrée."}
+{"id": "dev-082", "service": "AUTRE", "urgent": false, "texte": "Je n'ai pas reçu mon avis de taxe foncière, à qui dois-je m'adresser ?"}
+{"id": "dev-083", "service": "AUTRE", "urgent": false, "texte": "Ma demande de carte grise est bloquée depuis un mois sur le site de l'ANTS."}
+{"id": "dev-084", "service": "AUTRE", "urgent": false, "texte": "La CAF a suspendu mes allocations, la mairie peut-elle intervenir ?"}
+{"id": "dev-085", "service": "AUTRE", "urgent": false, "texte": "La maîtresse de CE2 de l'école Jean-Moulin n'est pas remplacée depuis deux semaines, les enfants sont répartis dans les autres classes.", "note": "remplacement des enseignants : Éducation nationale, pas la mairie"}
+{"id": "dev-086", "service": "AUTRE", "urgent": false, "texte": "Je voulais simplement remercier les jardiniers de la ville pour le magnifique fleurissement du rond-point.", "note": "remerciements, pas de demande"}
+{"id": "dev-087", "service": "AUTRE", "urgent": false, "texte": "Comment contester une amende de stationnement envoyée par l'ANTAI ?", "note": "amende traitée par l'agence nationale"}
+{"id": "dev-088", "service": "AUTRE", "urgent": false, "texte": "Mon employeur ne m'a pas payé depuis deux mois, que puis-je faire ?"}
+{"id": "dev-089", "service": "AUTRE", "urgent": false, "texte": "Bonjour, savez-vous quand la fibre arrivera dans notre rue ?"}
+{"id": "dev-090", "service": "AUTRE", "urgent": false, "texte": "Mon médecin traitant part à la retraite, la mairie a-t-elle une liste des médecins qui prennent de nouveaux patients ?"}
+{"id": "dev-091", "service": "AUTRE", "urgent": true, "texte": "Il y a une forte odeur de gaz dans la cage d'escalier de notre immeuble depuis ce matin, au 3 rue Molière.", "note": "relève des secours et du distributeur, mais urgent"}
