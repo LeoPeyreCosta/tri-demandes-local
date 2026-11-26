@@ -86,3 +86,20 @@ def test_trieur_combine_ajoute_l_urgence_des_mots_cles(client_factice):
     tris = TrieurCombine(client).trier(demandes)
     assert [t.urgent for t in tris] == [True, False]
     assert "urgence ajoutée par les mots-clés" in tris[0].detail
+
+
+def test_modele_avec_exemples(client_factice, embeddings_factices):
+    from aiguilleur.llm import TrieurLLMExemples
+
+    message = "Un trou dans la chaussée de l'avenue."
+    client = client_factice({message: {
+        "service": "VOIRIE", "urgent": True, "justification": "lampadaire eteint dans la rue",
+    }})
+    trieur = TrieurLLMExemples(client, EXEMPLES, embeddings_factices, k=2)
+    tri = trieur.trier([Demande("n1", message)])[0]
+    assert (tri.service, tri.urgent) == ("VOIRIE", True)
+    assert "e1" in tri.detail
+    # Les deux exemples les plus proches sont montrés au modèle, avec leur service.
+    assert "→ VOIRIE (urgent)" in client.exemples[0] and "→ EDUCATION" not in client.exemples[0]
+    # L'extrait vient d'un exemple, pas du message : il est retiré.
+    assert tri.justification == "" and tri.detail.startswith("justification absente")

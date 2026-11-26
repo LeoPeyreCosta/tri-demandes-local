@@ -31,9 +31,11 @@ class ClientFactice:
         self.reponses = reponses or {}
         self.defaut = defaut or {"service": "AUTRE", "urgent": False, "justification": ""}
         self.messages: list[str] = []
+        self.exemples: list[str] = []
 
-    def classer(self, message: str) -> dict:
+    def classer(self, message: str, exemples: str = "") -> dict:
         self.messages.append(message)
+        self.exemples.append(exemples)
         return dict(self.reponses.get(message, self.defaut))
 
 

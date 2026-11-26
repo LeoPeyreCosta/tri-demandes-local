@@ -52,6 +52,23 @@ def cosinus(a: list[float], b: list[float]) -> float:
     return produit / normes if normes else 0.0
 
 
+def plus_proches(
+    demandes: list[Demande], references: list[Demande], client: ClientEmbeddings, k: int
+) -> list[list[tuple[float, Demande]]]:
+    """Pour chaque demande, les ``k`` références les plus ressemblantes
+    (similarité cosinus), en excluant la demande elle-même si elle en fait
+    partie (même identifiant)."""
+    vecteurs_ref = client.vecteurs([e.texte for e in references])
+    vecteurs = client.vecteurs([d.texte for d in demandes])
+    return [
+        sorted(
+            ((cosinus(vecteur, v), e) for e, v in zip(references, vecteurs_ref) if e.id != demande.id),
+            key=lambda paire: -paire[0],
+        )[:k]
+        for demande, vecteur in zip(demandes, vecteurs)
+    ]
+
+
 @dataclass
 class TrieurVoisins:
     """``exemples`` : demandes annotées qui servent de référence. Une demande
@@ -70,14 +87,8 @@ class TrieurVoisins:
         references = [e for e in self.exemples if e.service]
         if not references:
             raise ValueError("aucun exemple annoté : cette méthode a besoin de demandes déjà triées")
-        vecteurs_ref = self.client.vecteurs([e.texte for e in references])
-        vecteurs = self.client.vecteurs([d.texte for d in demandes])
         tris = []
-        for demande, vecteur in zip(demandes, vecteurs):
-            proches = sorted(
-                ((cosinus(vecteur, v), e) for e, v in zip(references, vecteurs_ref) if e.id != demande.id),
-                key=lambda paire: -paire[0],
-            )[: self.k]
+        for proches in plus_proches(demandes, references, self.client, self.k):
             votes: dict[str, float] = defaultdict(float)
             for similarite, exemple in proches:
                 votes[exemple.service or ""] += similarite  # les références sont annotées

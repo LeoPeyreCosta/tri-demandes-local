@@ -21,6 +21,7 @@ import requests
 
 from .demandes import Demande, Tri, normaliser
 from .mots_cles import TrieurMotsCles
+from .voisins import ClientEmbeddings, plus_proches
 from .services import CODES, DEFINITION_URGENCE, SERVICES
 
 journal = logging.getLogger(__name__)
@@ -45,7 +46,7 @@ Urgence : {DEFINITION_URGENCE} En cas de doute sur l'urgence, réponds urgent.
 
 
 class ClientLLM(Protocol):
-    def classer(self, message: str) -> dict: ...
+    def classer(self, message: str, exemples: str = "") -> dict: ...
 
 
 @dataclass
@@ -54,7 +55,7 @@ class ClientOllama:
     url: str = "http://localhost:11434"
     delai: float = 300.0
     #: Réponses déjà obtenues : la méthode combinée réutilise celles du modèle seul.
-    _cache: dict[str, dict] = field(default_factory=dict, init=False, repr=False)
+    _cache: dict[tuple[str, str], dict] = field(default_factory=dict, init=False, repr=False)
 
     def disponible(self) -> bool:
         try:
@@ -63,19 +64,26 @@ class ClientOllama:
         except requests.RequestException:
             return False
 
-    def classer(self, message: str) -> dict:
-        if message not in self._cache:
-            self._cache[message] = self._demander(message)
-        return dict(self._cache[message])
+    def classer(self, message: str, exemples: str = "") -> dict:
+        """``exemples`` : demandes déjà triées, montrées au modèle avant le message."""
+        if (message, exemples) not in self._cache:
+            self._cache[(message, exemples)] = self._demander(message, exemples)
+        return dict(self._cache[(message, exemples)])
 
-    def _demander(self, message: str) -> dict:
+    def _demander(self, message: str, exemples: str) -> dict:
+        contenu = message
+        if exemples:
+            contenu = (
+                "Demandes déjà triées par les agents, les plus ressemblantes à ce message :\n"
+                f"{exemples}\n\nMessage à orienter :\n{message}"
+            )
         reponse = requests.post(
             f"{self.url}/api/chat",
             json={
                 "model": self.modele,
                 "messages": [
                     {"role": "system", "content": CONSIGNE},
-                    {"role": "user", "content": message},
+                    {"role": "user", "content": contenu},
                 ],
                 "format": SCHEMA,
                 "stream": False,
@@ -132,22 +140,52 @@ def justification_presente(justification: str, message: str, seuil: float = 0.8)
     return False
 
 
+def _trier_une(client: ClientLLM, demande: Demande, exemples: str = "") -> Tri:
+    reponse = client.classer(demande.texte, exemples) if exemples else client.classer(demande.texte)
+    justification, detail = reponse["justification"], ""
+    if reponse.get("illisible"):
+        detail = "réponse du modèle illisible : à trier à la main"
+    elif justification and not justification_presente(justification, demande.texte):
+        # Y compris un extrait recopié d'un exemple : il doit venir du message.
+        detail = f"justification absente du message, retirée : « {justification} »"
+        justification = ""
+    return Tri(reponse["service"], reponse["urgent"], justification, detail)
+
+
 @dataclass
 class TrieurLLM:
     client: ClientLLM
     nom: str = "modèle de langue"
 
     def trier(self, demandes: list[Demande]) -> list[Tri]:
+        return [_trier_une(self.client, demande) for demande in demandes]
+
+
+@dataclass
+class TrieurLLMExemples:
+    """Le modèle de langue, à qui l'on montre pour chaque demande les ``k``
+    demandes déjà triées les plus ressemblantes (trouvées par embeddings),
+    avec leur service et leur urgence. Combine les deux autres méthodes ;
+    comme les voisins, elle a besoin d'un historique trié à la main."""
+
+    client: ClientLLM
+    exemples: list[Demande]
+    embeddings: ClientEmbeddings
+    k: int = 5
+    nom: str = "modèle + exemples"
+
+    def trier(self, demandes: list[Demande]) -> list[Tri]:
+        references = [e for e in self.exemples if e.service]
+        if not references:
+            raise ValueError("aucun exemple annoté : cette méthode a besoin de demandes déjà triées")
         tris = []
-        for demande in demandes:
-            reponse = self.client.classer(demande.texte)
-            justification, detail = reponse["justification"], ""
-            if reponse.get("illisible"):
-                detail = "réponse du modèle illisible : à trier à la main"
-            elif justification and not justification_presente(justification, demande.texte):
-                detail = f"justification absente du message, retirée : « {justification} »"
-                justification = ""
-            tris.append(Tri(reponse["service"], reponse["urgent"], justification, detail))
+        for demande, proches in zip(demandes, plus_proches(demandes, references, self.embeddings, self.k)):
+            exemples = "\n".join(
+                f"- « {e.texte} » → {e.service}{' (urgent)' if e.urgent else ''}" for _, e in proches
+            )
+            tri = _trier_une(self.client, demande, exemples)
+            tri.detail = "; ".join(filter(None, [tri.detail, "exemples : " + ", ".join(e.id for _, e in proches)]))
+            tris.append(tri)
         return tris
 
 

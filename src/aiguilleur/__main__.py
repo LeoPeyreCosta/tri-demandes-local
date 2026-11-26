@@ -13,12 +13,12 @@ from pathlib import Path
 
 from .demandes import Demande, Trieur, lire_demandes
 from .evaluation import accord, details, evaluer, tableau_accord, tableau_comparatif, tableau_par_service
-from .llm import ClientOllama, TrieurCombine, TrieurLLM
+from .llm import ClientOllama, TrieurCombine, TrieurLLM, TrieurLLMExemples
 from .mots_cles import TrieurMotsCles
 from .services import PAR_CODE
 from .voisins import EmbeddingsOllama, TrieurVoisins
 
-METHODES = ("mots-cles", "voisins", "llm", "llm+mots-cles")
+METHODES = ("mots-cles", "voisins", "llm", "llm+mots-cles", "llm+exemples")
 
 
 _CLIENTS: dict[tuple[str, str], ClientOllama] = {}
@@ -31,7 +31,7 @@ def _trieur(nom: str, args: argparse.Namespace) -> Trieur:
         if not args.exemples:
             sys.exit("La méthode « voisins » a besoin de demandes déjà triées : --exemples FICHIER")
         return TrieurVoisins(lire_demandes(args.exemples), EmbeddingsOllama(url=args.url))
-    if nom not in ("llm", "llm+mots-cles"):
+    if nom not in ("llm", "llm+mots-cles", "llm+exemples"):
         sys.exit(f"Méthode inconnue : {nom} (choix : {', '.join(METHODES)})")
     cle = (args.modele, args.url)
     if cle not in _CLIENTS:  # un seul client : « llm+mots-cles » réutilise les réponses de « llm »
@@ -39,6 +39,10 @@ def _trieur(nom: str, args: argparse.Namespace) -> Trieur:
         if not client.disponible():
             sys.exit(f"Ollama est injoignable sur {args.url}. Lancez « ollama serve ».")
         _CLIENTS[cle] = client
+    if nom == "llm+exemples":
+        if not args.exemples:
+            sys.exit("La méthode « llm+exemples » a besoin de demandes déjà triées : --exemples FICHIER")
+        return TrieurLLMExemples(_CLIENTS[cle], lire_demandes(args.exemples), EmbeddingsOllama(url=args.url))
     return TrieurLLM(_CLIENTS[cle]) if nom == "llm" else TrieurCombine(_CLIENTS[cle])
 
 
@@ -64,9 +68,10 @@ def _commande_trier(args: argparse.Namespace) -> None:
 def _commande_evaluer(args: argparse.Namespace) -> None:
     demandes: list[Demande] = lire_demandes(args.fichier)
     noms = args.methodes.split(",")
-    if "voisins" in noms and not args.exemples:
-        noms.remove("voisins")
-        print("(méthode « voisins » ignorée : indiquez --exemples)\n")
+    for nom in ("voisins", "llm+exemples"):
+        if nom in noms and not args.exemples:
+            noms.remove(nom)
+            print(f"(méthode « {nom} » ignorée : indiquez --exemples)\n")
     rapports = [evaluer(demandes, _trieur(nom, args)) for nom in noms]
     if args.exemples and Path(args.exemples).resolve() == Path(args.fichier).resolve():
         print("(voisins : chaque demande est comparée aux autres, jamais à elle-même)\n")

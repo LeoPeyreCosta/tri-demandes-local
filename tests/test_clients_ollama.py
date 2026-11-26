@@ -44,3 +44,19 @@ def test_embeddings_requete(monkeypatch):
     assert vecteurs == [[1.0, 0.0], [0.0, 1.0]]
     url, corps = envois[0]
     assert url.endswith("/api/embed") and corps == {"model": "bge-m3", "input": ["un", "deux"]}
+
+
+def test_exemples_places_avant_le_message(monkeypatch):
+    envois = []
+
+    def post(url, json, timeout):
+        envois.append(json)
+        return Reponse({"message": {"content": '{"service": "VOIRIE", "urgent": false, "extrait": ""}'}})
+
+    monkeypatch.setattr(llm.requests, "post", post)
+    client = ClientOllama()
+    client.classer("Lampadaire éteint.", "- « Un réverbère clignote » → VOIRIE")
+    client.classer("Lampadaire éteint.")  # sans exemples : autre requête, pas le cache
+    avec, sans = (e["messages"][1]["content"] for e in envois)
+    assert avec.startswith("Demandes déjà triées") and avec.endswith("Message à orienter :\nLampadaire éteint.")
+    assert sans == "Lampadaire éteint."
