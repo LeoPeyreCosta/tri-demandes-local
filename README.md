@@ -4,10 +4,12 @@
 
 Orienter les messages que les habitants envoient à leur mairie vers le bon
 service (état civil, voirie, action sociale…) et repérer ceux qui sont
-urgents, **sans envoyer les messages hors de la machine**. Trois méthodes
-sont comparées sur les mêmes demandes : des mots-clés, les plus proches
-voisins dans un espace d'embeddings (bge-m3), et un modèle de langue (mistral)
-servi par [Ollama](https://ollama.com).
+urgents, **sans envoyer les messages hors de la machine**. Plusieurs
+méthodes sont comparées sur les mêmes demandes : des mots-clés, les plus
+proches voisins dans un espace d'embeddings (bge-m3), un modèle de langue
+(mistral) servi par [Ollama](https://ollama.com), et ce même modèle à qui
+l'on montre les demandes déjà triées les plus ressemblantes, la méthode qui
+donne les meilleurs résultats.
 
 ## Le problème
 
@@ -38,17 +40,18 @@ Quatre demandes du corpus de contrôle, triées par
 Le fichier produit (`exemple.tri.csv`) s'ouvre dans un tableur, une ligne
 par demande, avec l'extrait qui permet de vérifier le tri d'un coup d'œil.
 
-## Les trois méthodes
+## Les méthodes
 
 | Méthode | Principe | Besoin |
 |---|---|---|
 | Mots-clés ([`mots_cles.py`](src/aiguilleur/mots_cles.py)) | le service dont le message contient le plus de mots ; urgent si un mot d'urgence apparaît | rien : une liste de mots par service |
 | Plus proches voisins ([`voisins.py`](src/aiguilleur/voisins.py)) | le message devient un vecteur (bge-m3) ; vote des 5 demandes déjà triées les plus proches | un historique de demandes triées à la main |
 | Modèle de langue ([`llm.py`](src/aiguilleur/llm.py)) | mistral lit la liste des services et la définition de l'urgence, et répond en JSON imposé par un schéma | une carte graphique (ou de la patience) |
+| Modèle + exemples ([`llm.py`](src/aiguilleur/llm.py)) | le même, avec en plus les 5 demandes déjà triées les plus proches du message (trouvées par bge-m3), leur service et leur urgence | l'historique et la carte graphique |
 
 Le service, son périmètre et la définition de l'urgence sont écrits une seule
 fois, dans [`services.py`](src/aiguilleur/services.py), et partagés par les
-trois méthodes et par le guide d'annotation.
+méthodes et par le guide d'annotation.
 
 Garde-fous du modèle de langue :
 
@@ -184,6 +187,44 @@ mesuré une seule fois, modèles rechargés :
 aiguilleur evaluer corpus/controle-2/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --details
 ```
 
+### Modèle + exemples : la méthode ajoutée en dernier
+
+L'idée vient des mesures précédentes : les voisins et le modèle se trompent
+sur des demandes différentes. On montre donc au modèle, pour chaque demande,
+les 5 demandes déjà triées les plus ressemblantes (celles qu'utilise la
+méthode des voisins). L'extrait justificatif doit toujours venir du message :
+un extrait recopié d'un exemple est retiré.
+
+La méthode a été ajoutée après les deux contrôles, mais aucun réglage n'y a
+été fait : le nombre d'exemples (5) et la présentation ont été fixés avant
+de mesurer, et chaque corpus a été mesuré une seule fois, modèles rechargés.
+Les exemples viennent toujours du corpus de développement (sur lui-même, une
+demande ne se voit jamais en exemple).
+
+| Service juste | Développement (91) | Contrôle (54) | Second contrôle (36) |
+|---|---|---|---|
+| Plus proches voisins | 56 % | 74 % | 69 % |
+| Modèle de langue | 79 % | 78 % | 67 % |
+| **Modèle + exemples** | **79 %** | **81 %** | **81 %** |
+
+| Urgences repérées / fausses alertes | Développement | Contrôle | Second contrôle |
+|---|---|---|---|
+| Modèle de langue | 20/21, 14/70 | 12/15, 13/39 | 9/11, 6/25 |
+| **Modèle + exemples** | 20/21, **10/70** | **13/15**, **11/39** | 9/11, **4/25** |
+
+- **Meilleure méthode sur les trois corpus**, ou à égalité : autant
+  d'urgences repérées ou plus, et moins de fausses alertes partout.
+- **Le gain ne vient pas des faiblesses connues** : les demandes hors
+  compétence de la mairie restent mal reconnues (3/10, 2/6, 1/4) et la
+  voirie ne progresse pas nettement. Il est réparti sur les autres
+  services.
+- **Le coût** : il faut un historique de demandes triées, comme pour les
+  voisins, et le temps du modèle (environ 3 secondes par demande).
+
+```sh
+aiguilleur evaluer corpus/controle-2/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --methodes voisins,llm,llm+exemples
+```
+
 ### Ce qui a changé pendant la mise au point
 
 Sur le corpus de développement :
@@ -238,6 +279,9 @@ ollama pull bge-m3     # embeddings multilingues, pour la méthode « voisins »
 aiguilleur trier demandes.csv
 #   → demandes.tri.csv : service, urgence, extrait justificatif, détail ;
 #     séparateur point-virgule, s'ouvre directement dans un tableur
+
+# Avec un historique de demandes déjà triées : « modèle + exemples » par défaut
+aiguilleur trier demandes.csv --exemples demandes-deja-triees.jsonl
 
 # Une autre méthode
 aiguilleur trier demandes.csv --methode mots-cles
@@ -300,7 +344,7 @@ python -m pip install -e ".[dev]"
 python -m pytest --cov
 ```
 
-19 tests, sans GPU ni réseau : de faux clients remplacent Ollama, et le
+22 tests, sans GPU ni réseau : de faux clients remplacent Ollama, et le
 contrat avec lui (schéma, plafond de longueur, cache, requête d'embeddings)
 est vérifié sur des réponses simulées. La CI (Python 3.10 à 3.13) exécute
 aussi une analyse statique (pyflakes), une vérification des types (mypy) et
