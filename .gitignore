@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Vos demandes réelles et leurs tris : ne jamais les versionner
+demandes/
+*.tri.csv
