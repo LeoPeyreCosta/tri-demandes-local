@@ -80,8 +80,8 @@ class TrieurVoisins:
             )[: self.k]
             votes: dict[str, float] = defaultdict(float)
             for similarite, exemple in proches:
-                votes[exemple.service] += similarite
-            service = max(votes, key=votes.get)
+                votes[exemple.service or ""] += similarite  # les références sont annotées
+            service = max(votes, key=lambda code: votes[code])
             poids = sum(s for s, _ in proches)
             urgence = sum(s for s, e in proches if e.urgent) / poids if poids else 0.0
             detail = ", ".join(f"{e.id} ({e.service}{', urgent' if e.urgent else ''}, {s:.2f})" for s, e in proches)

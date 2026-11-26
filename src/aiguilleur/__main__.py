@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from .demandes import Demande, Trieur, lire_demandes
-from .evaluation import details, evaluer, tableau_comparatif, tableau_par_service
+from .evaluation import accord, details, evaluer, tableau_accord, tableau_comparatif, tableau_par_service
 from .llm import ClientOllama, TrieurCombine, TrieurLLM
 from .mots_cles import TrieurMotsCles
 from .services import PAR_CODE
@@ -73,6 +73,10 @@ def _commande_evaluer(args: argparse.Namespace) -> None:
     print(tableau_comparatif(rapports))
     print()
     print(tableau_par_service(rapports))
+    par_nom = dict(zip(noms, rapports))
+    if "voisins" in par_nom and "llm" in par_nom:
+        print()
+        print(tableau_accord(accord(par_nom["voisins"], par_nom["llm"])))
     if args.details:
         for rapport in rapports:
             print()

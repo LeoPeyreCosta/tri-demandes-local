@@ -39,6 +39,9 @@ class RapportMethode:
     erreurs_service: list[tuple[Demande, Tri]] = field(default_factory=list)
     justifications_retirees: int = 0
     duree_s: float = 0.0
+    #: Les demandes et leurs tris, dans l'ordre : pour comparer deux méthodes.
+    demandes: list[Demande] = field(default_factory=list)
+    tris: list[Tri] = field(default_factory=list)
 
 
 def evaluer(demandes: list[Demande], trieur: Trieur) -> RapportMethode:
@@ -48,14 +51,16 @@ def evaluer(demandes: list[Demande], trieur: Trieur) -> RapportMethode:
     depart = time.perf_counter()
     tris = trieur.trier(annotees)
     rapport = RapportMethode(trieur.nom, total=len(annotees), duree_s=time.perf_counter() - depart)
+    rapport.demandes, rapport.tris = annotees, list(tris)
     for demande, tri in zip(annotees, tris):
-        rapport.par_service[demande.service][0] += 1
+        attendu = demande.service or ""  # toujours renseigné : vérifié plus haut
+        rapport.par_service[attendu][0] += 1
         rapport.par_service[tri.service][2] += 1
-        if tri.service == demande.service:
+        if tri.service == attendu:
             rapport.services_justes += 1
-            rapport.par_service[demande.service][1] += 1
+            rapport.par_service[attendu][1] += 1
         else:
-            rapport.confusions[(demande.service, tri.service)] += 1
+            rapport.confusions[(attendu, tri.service)] += 1
             rapport.erreurs_service.append((demande, tri))
         if demande.urgent:
             rapport.urgences += 1
@@ -101,6 +106,63 @@ def tableau_par_service(rapports: list[RapportMethode]) -> str:
         cellules = [f"{r.par_service[code][1]}/{attendues}" for r in rapports]
         lignes.append(f"| {PAR_CODE[code].libelle} | {attendues} | " + " | ".join(cellules) + " |")
     return "\n".join(lignes)
+
+
+@dataclass
+class Accord:
+    """Ce que vaut l'accord de deux méthodes sur le service."""
+
+    noms: tuple[str, str]
+    total: int = 0
+    d_accord: int = 0
+    justes_si_accord: int = 0
+    justes_a_si_desaccord: int = 0
+    justes_b_si_desaccord: int = 0
+    urgences: int = 0
+    urgences_reperees_par_l_une: int = 0
+    ordinaires: int = 0
+    alertes_par_l_une: int = 0
+
+
+def accord(a: RapportMethode, b: RapportMethode) -> Accord:
+    """Quand deux méthodes proposent le même service, ont-elles plus souvent
+    raison ? Et combien d'urgences repère-t-on en retenant l'alerte de l'une
+    OU de l'autre ? Analyse faite sur les tris déjà calculés."""
+    if [d.id for d in a.demandes] != [d.id for d in b.demandes]:
+        raise ValueError("les deux méthodes n'ont pas trié les mêmes demandes")
+    resultat = Accord((a.nom, b.nom), total=len(a.demandes))
+    for demande, tri_a, tri_b in zip(a.demandes, a.tris, b.tris):
+        if tri_a.service == tri_b.service:
+            resultat.d_accord += 1
+            resultat.justes_si_accord += tri_a.service == demande.service
+        else:
+            resultat.justes_a_si_desaccord += tri_a.service == demande.service
+            resultat.justes_b_si_desaccord += tri_b.service == demande.service
+        alerte = tri_a.urgent or tri_b.urgent
+        if demande.urgent:
+            resultat.urgences += 1
+            resultat.urgences_reperees_par_l_une += alerte
+        else:
+            resultat.ordinaires += 1
+            resultat.alertes_par_l_une += alerte
+    return resultat
+
+
+def tableau_accord(x: Accord) -> str:
+    desaccords = x.total - x.d_accord
+    return "\n".join([
+        f"Accord entre « {x.noms[0]} » et « {x.noms[1]} » :",
+        "",
+        "| | Demandes | Service juste |",
+        "|---|---|---|",
+        f"| Les deux proposent le même service | {_part(x.d_accord, x.total)} "
+        f"| {_part(x.justes_si_accord, x.d_accord)} |",
+        f"| Elles divergent | {_part(desaccords, x.total)} | {x.noms[0]} : "
+        f"{_part(x.justes_a_si_desaccord, desaccords)} ; {x.noms[1]} : {_part(x.justes_b_si_desaccord, desaccords)} |",
+        "",
+        f"Urgent si l'une ou l'autre le signale : {_part(x.urgences_reperees_par_l_une, x.urgences)} des urgences "
+        f"repérées, {_part(x.alertes_par_l_une, x.ordinaires)} de fausses alertes.",
+    ])
 
 
 def details(rapport: RapportMethode) -> str:

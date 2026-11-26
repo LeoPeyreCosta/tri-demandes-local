@@ -82,3 +82,25 @@ def test_ligne_de_commande_evaluer(capsys):
     main(["evaluer", str(CORPUS / "developpement" / "demandes.jsonl"), "--methodes", "mots-cles"])
     sortie = capsys.readouterr().out
     assert "| mots-clés |" in sortie and "| Urbanisme | 10 |" in sortie
+
+
+def test_accord_entre_deux_methodes():
+    from aiguilleur.evaluation import accord, tableau_accord
+
+    demandes = [
+        Demande("1", "a", "VOIRIE", True),
+        Demande("2", "b", "SOCIAL", False),
+        Demande("3", "c", "AUTRE", True),
+        Demande("4", "d", "DECHETS", False),
+    ]
+    a = evaluer(demandes, TrieurFixe([
+        Tri("VOIRIE", False), Tri("SOCIAL", False), Tri("EDUCATION", False), Tri("DECHETS", True),
+    ]))
+    b = evaluer(demandes, TrieurFixe([
+        Tri("VOIRIE", True), Tri("SOCIAL", False), Tri("AUTRE", False), Tri("VOIRIE", False),
+    ]))
+    x = accord(a, b)
+    assert (x.d_accord, x.justes_si_accord) == (2, 2)
+    assert (x.justes_a_si_desaccord, x.justes_b_si_desaccord) == (1, 1)
+    assert (x.urgences_reperees_par_l_une, x.alertes_par_l_une) == (1, 1)
+    assert "| Les deux proposent le même service | 2/4 (50%) | 2/2 (100%) |" in tableau_accord(x)
