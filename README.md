@@ -100,7 +100,10 @@ aux 90 autres, jamais à elle-même.
 | Modèle + mots d'urgence | 72/91 (79 %) | 20/21 | 14/70 |
 
 Chaque configuration a été mesurée deux fois, modèles rechargés avant
-chaque série : résultats identiques.
+chaque série : résultats identiques. Un passage ultérieur, le modèle déjà
+chargé, a donné pour le modèle de langue 43/54 (80 %) et 14 fausses alertes
+sur le contrôle, 16 fausses alertes sur le développement : à température 0,
+les réponses varient encore légèrement selon l'état du serveur.
 
 Ce qu'il faut en retenir :
 
@@ -126,6 +129,29 @@ Ce qu'il faut en retenir :
   la plus difficile à repérer.
 - La méthode combinée n'apporte qu'une urgence de plus, sur le contrôle,
   sans fausse alerte supplémentaire.
+
+### Quand les voisins et le modèle sont d'accord
+
+Les deux méthodes se trompent souvent sur des demandes différentes. Quand
+elles proposent le même service, ont-elles raison ? Analyse faite après
+coup, sur les tris déjà calculés (passage où le modèle donne 80 % sur le
+contrôle) :
+
+| | Contrôle (54) | Développement (91) |
+|---|---|---|
+| Même service proposé | 35 demandes (65 %), juste à **94 %** | 47 demandes (52 %), juste à **89 %** |
+| Services différents | 19 demandes : modèle juste à 53 %, voisins à 37 % | 44 demandes : modèle juste à 68 %, voisins à 20 % |
+| Urgent si l'une ou l'autre le signale | 14/15 urgences, 16/39 fausses alertes | 20/21 urgences, 20/70 fausses alertes |
+
+Une organisation possible s'en déduit : les demandes où les deux méthodes
+s'accordent (la moitié à deux tiers) peuvent être transmises directement,
+avec une erreur sur dix environ ; les autres passent par un agent. Cette
+règle n'a aucun réglage, mais elle a été pensée après avoir vu le corpus de
+contrôle : elle reste à confirmer sur de nouvelles demandes.
+
+```sh
+aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --methodes voisins,llm
+```
 
 ### Ce qui a changé pendant la mise au point
 
@@ -236,15 +262,31 @@ tests/            tests unitaires (sans GPU ni modèle)
 corpus/           demandes fictives annotées et guide d'annotation
 ```
 
-## Tests
+## Tests et qualité
 
 ```sh
 python -m pip install -e ".[dev]"
-python -m pytest
+python -m pytest --cov
 ```
 
-Les tests remplacent Ollama par de faux clients : ils tournent sans GPU,
-sans réseau, et dans la CI sur Python 3.10 à 3.13.
+19 tests, sans GPU ni réseau : de faux clients remplacent Ollama, et le
+contrat avec lui (schéma, plafond de longueur, cache, requête d'embeddings)
+est vérifié sur des réponses simulées. La CI (Python 3.10 à 3.13) exécute
+aussi une analyse statique (pyflakes), une vérification des types (mypy) et
+exige au moins 85 % de couverture (88 % aujourd'hui).
+
+## Projets liés
+
+Quatre outils d'IA locale, construits et évalués de la même façon (corpus
+fictifs annotés, corpus de contrôle versé avant la mesure) :
+
+- [rag-local-souverain](https://github.com/LeoPeyreCosta/rag-local-souverain) :
+  interroger ses documents internes, avec une interface web accessible ;
+- [pseudonymisation-locale](https://github.com/LeoPeyreCosta/pseudonymisation-locale) :
+  masquer les données personnelles d'un document ;
+- [compte-rendu-local](https://github.com/LeoPeyreCosta/compte-rendu-local) :
+  transcrire une réunion et en rédiger le compte rendu ;
+- tri-demandes-local (ce dépôt).
 
 ## Licence
 
