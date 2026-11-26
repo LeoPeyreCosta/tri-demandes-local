@@ -10,3 +10,7 @@ dist/
 # Vos demandes réelles et leurs tris : ne jamais les versionner
 demandes/
 *.tri.csv
+
+# Mesure de couverture
+.coverage
+htmlcov/
