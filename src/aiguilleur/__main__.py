@@ -49,7 +49,9 @@ def _trieur(nom: str, args: argparse.Namespace) -> Trieur:
 def _commande_trier(args: argparse.Namespace) -> None:
     source = Path(args.fichier)
     demandes = lire_demandes(source)
-    tris = _trieur(args.methode, args).trier(demandes)
+    # Avec un historique trié, la méthode qui a donné les meilleurs résultats ; sinon le modèle seul.
+    methode = args.methode or ("llm+exemples" if args.exemples else "llm")
+    tris = _trieur(methode, args).trier(demandes)
     sortie = Path(args.sortie) if args.sortie else source.with_name(f"{source.stem}.tri.csv")
     # Point-virgule et BOM : le fichier s'ouvre directement dans un tableur français.
     with sortie.open("w", encoding="utf-8-sig", newline="") as fichier:
@@ -61,7 +63,7 @@ def _commande_trier(args: argparse.Namespace) -> None:
                 tri.justification, tri.detail, demande.texte,
             ])
     urgentes = sum(t.urgent for t in tris)
-    print(f"{len(tris)} demandes triées ({args.methode}) → {sortie} ; {urgentes} signalées urgentes.")
+    print(f"{len(tris)} demandes triées ({methode}) → {sortie} ; {urgentes} signalées urgentes.")
     print("Les urgences sont à vérifier en premier ; le tri reste une proposition à valider.")
 
 
@@ -103,7 +105,8 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sous.add_parser("trier", parents=[commun], help="trier un fichier de demandes")
     p.add_argument("fichier", help="CSV (colonne « texte ») ou JSONL")
-    p.add_argument("--methode", default="llm", choices=METHODES)
+    p.add_argument("--methode", choices=METHODES,
+                   help="défaut : llm+exemples si --exemples est donné, sinon llm")
     p.add_argument("-o", "--sortie", help="fichier CSV de sortie")
     p.set_defaults(fonction=_commande_trier)
 
