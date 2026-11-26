@@ -1,0 +1,54 @@
+{"id": "ctl-001", "service": "ETAT_CIVIL", "urgent": false, "texte": "Bonjour, j'ai perdu mon livret de famille pendant le déménagement. Comment en obtenir un second ?"}
+{"id": "ctl-002", "service": "ETAT_CIVIL", "urgent": true, "texte": "Ma mère est décédée hier à l'hôpital de Lunel, elle habitait chez nous. L'hôpital nous dit de voir avec la mairie pour les papiers, et les obsèques sont prévues jeudi, c'est-à-dire après-demain."}
+{"id": "ctl-003", "service": "ETAT_CIVIL", "urgent": false, "texte": "Je voudrais donner procuration à mon frère pour les élections de mars, comment faire ?"}
+{"id": "ctl-004", "service": "ETAT_CIVIL", "urgent": false, "texte": "slt jvoudrais un acte de mariage de mes parents ils se sont mariés ici en 1985"}
+{"id": "ctl-005", "service": "ETAT_CIVIL", "urgent": false, "texte": "Nous attendons un bébé en avril et nous ne sommes pas mariés. Peut-on faire une reconnaissance anticipée à la mairie ?"}
+{"id": "ctl-006", "service": "ETAT_CIVIL", "urgent": true, "texte": "Mon fils part demain matin en voyage scolaire en Espagne et je viens de voir que sa carte d'identité a expiré la semaine dernière. Que puis-je faire ?"}
+{"id": "ctl-007", "service": "URBANISME", "urgent": false, "texte": "Je souhaite agrandir ma terrasse de 15 m². Faut-il déposer un dossier ?"}
+{"id": "ctl-008", "service": "URBANISME", "urgent": false, "texte": "Quel est le délai d'instruction d'un permis de construire pour une maison individuelle ?"}
+{"id": "ctl-009", "service": "URBANISME", "urgent": false, "texte": "Des ouvriers sont en train d'abattre le vieux mur en pierre de la propriété voisine, en plein centre historique, et aucun panneau de permis n'est affiché.", "note": "infraction en cours, mais pas de danger pour les personnes ni de délai au sens de la définition"}
+{"id": "ctl-010", "service": "URBANISME", "urgent": false, "texte": "Mon voisin veut construire un garage collé à ma clôture, quelles distances doit-il respecter ?"}
+{"id": "ctl-011", "service": "URBANISME", "urgent": true, "texte": "La façade de l'immeuble au 15 rue Nationale s'est fissurée depuis l'orage, des morceaux de corniche sont tombés sur le trottoir ce matin.", "note": "immeuble menaçant ruine : mise en sécurité, urbanisme"}
+{"id": "ctl-012", "service": "URBANISME", "urgent": false, "texte": "Est-ce que je peux transformer mon garage en chambre sans autorisation ?"}
+{"id": "ctl-013", "service": "VOIRIE", "urgent": false, "texte": "Le trottoir devant l'école Victor-Hugo est soulevé par les racines, plusieurs parents ont trébuché avec les poussettes.", "note": "l'école n'est que le lieu"}
+{"id": "ctl-014", "service": "VOIRIE", "urgent": false, "texte": "Les grilles d'évacuation de la rue du Moulin débordent à chaque pluie et l'eau rentre dans les garages."}
+{"id": "ctl-015", "service": "VOIRIE", "urgent": true, "texte": "Un poteau d'éclairage a été percuté cette nuit au carrefour des Tilleuls, il penche au-dessus de la route et des fils pendent."}
+{"id": "ctl-016", "service": "VOIRIE", "urgent": false, "texte": "Pourrait-on repeindre le passage piéton devant la boulangerie ? On ne le voit presque plus."}
+{"id": "ctl-017", "service": "VOIRIE", "urgent": true, "texte": "Un arbre est tombé en travers de la route de Montferrier après la tempête, les voitures font demi-tour dans le virage."}
+{"id": "ctl-018", "service": "VOIRIE", "urgent": false, "texte": "Les feuilles mortes s'accumulent dans l'allée du parc des Sources et ça devient très glissant."}
+{"id": "ctl-019", "service": "DECHETS", "urgent": false, "texte": "Notre rue n'a pas été collectée depuis deux semaines, les poubelles débordent et les rats arrivent."}
+{"id": "ctl-020", "service": "DECHETS", "urgent": false, "texte": "Je voudrais savoir où jeter de la peinture et des solvants."}
+{"id": "ctl-021", "service": "DECHETS", "urgent": false, "texte": "Un tas de pneus et de cartons a été déversé cette nuit sur le parking de la salle des sports.", "note": "la salle n'est que le lieu"}
+{"id": "ctl-022", "service": "DECHETS", "urgent": false, "texte": "Comment obtenir un bac pour les déchets verts ?"}
+{"id": "ctl-023", "service": "DECHETS", "urgent": true, "texte": "Quelqu'un a jeté des plaques ondulées cassées, sûrement de l'amiante, dans le bac à sable du jardin public. Les enfants jouent autour.", "note": "dépôt sauvage dangereux ; le jardin n'est que le lieu"}
+{"id": "ctl-024", "service": "DECHETS", "urgent": false, "texte": "URGENT merci de me rappeler : quand passe la collecte des encombrants dans le quartier des Sablons ?", "note": "marqué URGENT, simple question"}
+{"id": "ctl-025", "service": "EDUCATION", "urgent": false, "texte": "Mon fils entre au CP en septembre, faut-il refaire une inscription à la mairie ?"}
+{"id": "ctl-026", "service": "EDUCATION", "urgent": false, "texte": "La garderie du matin pourrait-elle ouvrir à 7 h 15 ? Beaucoup de parents commencent tôt."}
+{"id": "ctl-027", "service": "EDUCATION", "urgent": true, "texte": "Il y a de la moisissure noire au plafond du dortoir de la maternelle des Pins, les enfants y font la sieste tous les jours.", "note": "enfants exposés chaque jour : urgent ; se discute"}
+{"id": "ctl-028", "service": "EDUCATION", "urgent": false, "texte": "Quel est le menu de la cantine la semaine prochaine ? Le site n'est pas à jour."}
+{"id": "ctl-029", "service": "EDUCATION", "urgent": true, "texte": "Ma fille de 4 ans n'était pas à la sortie du centre de loisirs ce soir. L'animatrice dit qu'elle est partie avec quelqu'un, mais ce n'était ni moi ni son père."}
+{"id": "ctl-030", "service": "EDUCATION", "urgent": false, "texte": "Nous souhaitons inscrire notre fils dans l'école proche du travail de sa mère plutôt que dans celle du quartier."}
+{"id": "ctl-031", "service": "SOCIAL", "urgent": true, "texte": "Je suis seule avec trois enfants et je n'ai plus rien pour les nourrir jusqu'à la fin du mois. Est-ce que vous pouvez m'aider ?"}
+{"id": "ctl-032", "service": "SOCIAL", "urgent": false, "texte": "Comment remplir le dossier de demande de logement social en ligne ? Je ne suis pas à l'aise avec internet."}
+{"id": "ctl-033", "service": "SOCIAL", "urgent": false, "texte": "Mon oncle de 92 ans habite seul au lotissement des Chênes, il est tombé la semaine dernière. Existe-t-il un service de téléassistance ?"}
+{"id": "ctl-034", "service": "SOCIAL", "urgent": false, "texte": "Le CCAS organise-t-il encore le repas des aînés en janvier ?"}
+{"id": "ctl-035", "service": "SOCIAL", "urgent": true, "texte": "Une dame âgée de mon immeuble a ses volets fermés depuis cinq jours, sa boîte aux lettres déborde et personne ne répond quand on frappe."}
+{"id": "ctl-036", "service": "SOCIAL", "urgent": true, "texte": "Je suis à la rue depuis hier soir avec mon chien, je dors dans ma voiture et il gèle."}
+{"id": "ctl-037", "service": "TRANQUILLITE", "urgent": false, "texte": "Les pétards et feux d'artifice tirés tous les soirs dans le quartier terrorisent mon chien et réveillent les enfants."}
+{"id": "ctl-038", "service": "TRANQUILLITE", "urgent": false, "texte": "Un camping-car stationne depuis trois semaines devant chez moi et gêne la sortie de mon garage."}
+{"id": "ctl-039", "service": "TRANQUILLITE", "urgent": false, "texte": "Des adolescents se réunissent le soir sous mes fenêtres avec une enceinte jusqu'à 2 heures du matin."}
+{"id": "ctl-040", "service": "TRANQUILLITE", "urgent": true, "texte": "Un homme menace les passants avec un couteau devant la supérette de la place Jean-Moulin, en ce moment."}
+{"id": "ctl-041", "service": "TRANQUILLITE", "urgent": false, "texte": "Des motos passent à toute vitesse dans l'allée piétonne du parc, tous les dimanches.", "note": "comportement, pas l'état du parc"}
+{"id": "ctl-042", "service": "TRANQUILLITE", "urgent": true, "texte": "Des chevaux échappés d'un pré errent sur la route de Castries, au milieu de la circulation."}
+{"id": "ctl-043", "service": "VIE_LOCALE", "urgent": false, "texte": "Comment inscrire mon fils de 8 ans au club de judo municipal ?"}
+{"id": "ctl-044", "service": "VIE_LOCALE", "urgent": false, "texte": "Peut-on emprunter des tables et des bancs de la mairie pour une fête de quartier ?"}
+{"id": "ctl-045", "service": "VIE_LOCALE", "urgent": false, "texte": "Les projecteurs du stade de rugby sont en panne depuis mardi, les entraînements du soir sont annulés."}
+{"id": "ctl-046", "service": "VIE_LOCALE", "urgent": false, "texte": "URGENT : je voudrais connaître le programme du cinéma de plein air cet été.", "note": "marqué URGENT, simple question"}
+{"id": "ctl-047", "service": "VIE_LOCALE", "urgent": false, "texte": "La rampe d'accès de la médiathèque est cassée depuis un mois, les personnes en fauteuil ne peuvent plus entrer."}
+{"id": "ctl-048", "service": "VIE_LOCALE", "urgent": true, "texte": "Une partie des gradins de la salle de spectacle s'est affaissée pendant la répétition de ce soir. Le concert de l'école doit avoir lieu demain dans cette salle.", "note": "équipement culturel ; l'école n'est que l'utilisatrice"}
+{"id": "ctl-049", "service": "AUTRE", "urgent": false, "texte": "Mon compte Ameli ne fonctionne plus et je n'arrive pas à télécharger mon attestation de droits."}
+{"id": "ctl-050", "service": "AUTRE", "urgent": false, "texte": "Est-ce que la mairie peut m'aider à faire ma déclaration d'impôts en ligne ?"}
+{"id": "ctl-051", "service": "AUTRE", "urgent": false, "texte": "Le professeur de mathématiques du collège donne beaucoup trop de devoirs, à qui m'adresser ?", "note": "Éducation nationale"}
+{"id": "ctl-052", "service": "AUTRE", "urgent": false, "texte": "Je tenais à remercier l'agent d'accueil qui m'a si bien renseigné hier pour mes papiers.", "note": "remerciements"}
+{"id": "ctl-053", "service": "AUTRE", "urgent": false, "texte": "Il n'y a plus d'électricité dans tout notre quartier depuis une heure, c'est prévu ?", "note": "réseau du distributeur"}
+{"id": "ctl-054", "service": "AUTRE", "urgent": true, "texte": "Un poteau téléphonique est cassé et le câble traîne en travers du trottoir de l'avenue de Nîmes.", "note": "réseau de l'opérateur, mais danger pour les passants : urgent"}

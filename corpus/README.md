@@ -14,7 +14,7 @@ générique, pour annoncer qu'une demande ne relève pas de la mairie.
 | Fichier | Demandes | Urgentes | Rôle |
 |---|---:|---:|---|
 | `developpement/demandes.jsonl` | 91 | 21 | mise au point ; sert aussi d'exemples à la méthode « plus proches voisins » |
-| `controle/demandes.jsonl` | | | écrit et annoté après le gel du code, évalué tel quel |
+| `controle/demandes.jsonl` | 54 | 15 | écrit et annoté après le gel du code, évalué tel quel |
 
 Les chiffres du développement sont optimistes pour le modèle de langue : la
 description des services lui a été précisée après une première mesure sur ce
