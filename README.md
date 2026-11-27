@@ -11,6 +11,25 @@ proches voisins dans un espace d'embeddings (bge-m3), un modèle de langue
 l'on montre les demandes déjà triées les plus ressemblantes, la méthode qui
 donne les meilleurs résultats.
 
+**En bref**
+
+- **Mesuré** sur 181 demandes fictives annotées (service et urgence), dont
+  90 de contrôle versées avant d'être mesurées. La meilleure méthode, le
+  modèle (mistral 7B) à qui l'on montre les 5 demandes déjà triées les plus
+  proches, envoie 79 à 81 % des demandes au bon service selon le corpus,
+  repère 42 urgences sur 47 et signale à tort 25 demandes ordinaires sur
+  134 ; elle a été ajoutée après les contrôles, mais sans réglage. Les
+  mots-clés ne repèrent que 15 urgences sur 47. Environ 0,7 seconde par
+  demande sur une RTX 3080.
+- **Lancer** : `pip install -e .`, `ollama pull mistral`, `ollama pull
+  bge-m3`, puis `aiguilleur trier corpus/controle/demandes.jsonl --exemples
+  corpus/developpement/demandes.jsonl` ; le résultat (`.tri.csv`) s'ouvre
+  dans un tableur ([Installation](#installation)).
+- **Limites** : corpus petits, écrits et annotés par une seule personne ;
+  les demandes qui ne relèvent pas de la mairie restent mal reconnues.
+  L'outil propose, un agent valide ; ce n'est pas un service d'urgence
+  ([Limites](#limites)).
+
 ## Le problème
 
 Une mairie reçoit chaque jour des messages par formulaire, courriel ou
