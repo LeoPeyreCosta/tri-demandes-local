@@ -390,6 +390,13 @@ fictifs annotés, corpus de contrôle versé avant la mesure) :
   transcrire une réunion et en rédiger le compte rendu ;
 - tri-demandes-local (ce dépôt).
 
+Ce dépôt est l'une des trois briques de
+[guichet-agents-local](https://github.com/LeoPeyreCosta/guichet-agents-local),
+qui enchaîne pseudonymisation, tri et recherche dans les fiches de
+service-public.gouv.fr pour traiter les messages adressés à une mairie
+(orchestration LangGraph, serveur MCP, validation humaine avant tout
+envoi).
+
 ## Licence
 
 MIT
