@@ -86,6 +86,10 @@ Garde-fous du modèle de langue :
 
 ## Évaluation
 
+Mesures faites sur une seule carte graphique grand public (RTX 3080,
+10 Go), avec des modèles qui tiennent dans sa mémoire : voir
+[Matériel](#matériel).
+
 Demandes fictives annotées à la main, service et urgence (voir
 [`corpus/README.md`](corpus/README.md)) :
 
@@ -348,6 +352,13 @@ d'abord l'IPv6 (`::1`), où Ollama n'écoute pas, et chaque requête perdait
 environ 2 secondes (2,7 secondes par demande au lieu de 0,5). Les trois
 corpus ont été re-mesurés à cette occasion, modèles rechargés : résultats
 identiques à ceux publiés plus haut, pour les cinq méthodes.
+
+**Des résultats liés à ce matériel.** Les mesures ont été faites avec les
+moyens disponibles : une seule carte graphique grand public de 10 Go, et des
+modèles de taille modeste qui tiennent dans cette mémoire (`mistral` 7B quantifié, 4,4 Go, et `bge-m3`, 1,2 Go).
+Une installation professionnelle, avec plus de mémoire graphique, permettrait
+de faire tourner des modèles plus grands, dont on peut attendre de meilleurs
+résultats ; ce gain n'a pas été mesuré ici.
 
 ## Structure
 
