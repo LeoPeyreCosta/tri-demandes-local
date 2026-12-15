@@ -18,7 +18,9 @@ donne les meilleurs résultats.
   modèle (mistral 7B) à qui l'on montre les 5 demandes déjà triées les plus
   proches, envoie 79 à 81 % des demandes au bon service selon le corpus,
   repère 42 urgences sur 47 et signale à tort 25 demandes ordinaires sur
-  134 ; elle a été ajoutée après les contrôles, mais sans réglage. Les
+  134 ; elle a été ajoutée après les contrôles, mais sans réglage. Depuis
+  décembre, le code calcule en plus les délais légaux (une déclaration de
+  naissance à faire avant demain), sans fausse alerte ajoutée. Les
   mots-clés ne repèrent que 15 urgences sur 47. Environ 0,7 seconde par
   demande sur une RTX 3080.
 - **Lancer** : `pip install -e .`, `ollama pull mistral`, `ollama pull
@@ -71,6 +73,28 @@ par demande, avec l'extrait qui permet de vérifier le tri d'un coup d'œil.
 Le service, son périmètre et la définition de l'urgence sont écrits une seule
 fois, dans [`services.py`](src/aiguilleur/services.py), et partagés par les
 méthodes et par le guide d'annotation.
+
+### Les délais, calculés par le code
+
+« Notre fils est né samedi, pouvez-vous me dire comment le déclarer ? »,
+écrit un mercredi, est urgent : la déclaration se fait dans les cinq jours.
+Rien dans le message ne le dit, et un petit modèle de langue compte mal les
+jours. Un module sans modèle ([`delais.py`](src/aiguilleur/delais.py))
+complète donc chaque méthode :
+
+1. il cherche le jour où le message est écrit (« ce jeudi 10 décembre »,
+   « demain vendredi »), ou prend la date de réception si elle est donnée ;
+2. il relève les échéances écrites (« les inscriptions ferment demain à
+   midi », « mon passeport est périmé et mon vol part vendredi ») ;
+3. il applique dix délais légaux aux faits datés du message (naissance,
+   affichage d'un permis, concession échue, animal en fourrière…), chacun
+   avec la fiche de service-public.fr dont il vient, jours fériés compris.
+
+Une démarche dont le délai expire dans les deux jours devient urgente, avec
+le motif écrit (« délai légal, déclaration de naissance : jeudi 17 décembre
+2026, demain »). Le calcul peut ajouter une urgence, jamais en retirer une.
+`--sans-delais` l'enlève : les mesures du 26 novembre, plus bas, ont été
+faites sans lui.
 
 Garde-fous du modèle de langue :
 
@@ -248,6 +272,42 @@ demande ne se voit jamais en exemple).
 aiguilleur evaluer corpus/controle-2/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --methodes voisins,llm,llm+exemples
 ```
 
+### Délais calculés par le code
+
+Le module a été écrit en décembre 2026 d'après les urgences de délai
+manquées. Il a été réglé sur les trois corpus ci-dessus et sur 140 demandes
+d'un autre projet,
+[guichet-agents-local](https://github.com/LeoPeyreCosta/guichet-agents-local) :
+les chiffres suivants montrent ce qu'il change, pas ce qu'il vaut sur des
+demandes nouvelles.
+
+| Urgences repérées / fausses alertes, sans puis avec les délais | Développement (91) | Contrôle (54) | Second contrôle (36) |
+|---|---|---|---|
+| Mots-clés | 6/21 → 7/21, 2/70 | 6/15 → 7/15, 2/39 | 3/11 → 3/11, 2/25 |
+| Plus proches voisins | 14/21 → 16/21, 9/70 | 13/15 → 14/15, 5/39 | 10/11 → 10/11, 3/25 |
+| **Modèle + exemples** | 20/21 → **21/21**, 10/70 | 13/15 → 13/15, 11/39 | 9/11 → 9/11, 4/25 |
+
+- **Aucune fausse alerte ajoutée**, et un gain modeste : une à trois
+  urgences de plus par méthode sur 47. La plupart des urgences sont des
+  dangers, pas des délais.
+- Les services ne changent pas. D'un jour à l'autre, le modèle en déplace un
+  ou deux : 42/54 sur le contrôle ce jour-là, 44/54 le 26 novembre.
+
+**Sur 60 demandes neuves**, celles du second contrôle de
+guichet-agents-local, versées avant d'être mesurées et passées une seule
+fois (version `9c4da47`) : le calcul signale 3 demandes, toutes réellement
+urgentes, dont une déclaration de naissance que le modèle ne voyait pas. Il
+en a manqué une qu'il aurait dû trouver, un refus d'inscription électorale :
+le message disait « nous sommes mardi 15 », sans le mois, et le code n'en
+retenait que « mardi ». Cette tournure est lue depuis. Trois autres délais
+ne sont pas dans sa liste. Au total, la chaîne repère autant d'urgences avec
+et sans lui sur ce jeu, 12 sur 14, parce que le modèle en a manqué une de
+plus dans la seconde passe.
+
+```sh
+aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpement/demandes.jsonl --methodes mots-cles,voisins,llm+exemples
+```
+
 ### Ce qui a changé pendant la mise au point
 
 Sur le corpus de développement :
@@ -306,6 +366,10 @@ aiguilleur trier demandes.csv
 # Avec un historique de demandes déjà triées : « modèle + exemples » par défaut
 aiguilleur trier demandes.csv --exemples demandes-deja-triees.jsonl
 
+# Date de réception des messages, pour le calcul des délais : une colonne
+# « reception » (AAAA-MM-JJ) dans le fichier, ou la même pour tous
+aiguilleur trier demandes.csv --reception 2026-12-15
+
 # Une autre méthode
 aiguilleur trier demandes.csv --methode mots-cles
 aiguilleur trier demandes.csv --methode voisins --exemples demandes-deja-triees.jsonl
@@ -329,6 +393,11 @@ aiguilleur evaluer corpus/controle/demandes.jsonl --exemples corpus/developpemen
 - **Fausses alertes nombreuses** avec le modèle de langue : un agent doit
   relire les demandes signalées urgentes, ce qui est le but, mais il en
   relira beaucoup.
+- **Dix délais légaux seulement**, ceux que des demandes courantes mettent
+  en jeu, recopiés des fiches de service-public.fr en décembre 2026 : ils
+  peuvent changer, et les autres délais ne sont pas vus. Sans date de
+  réception ni jour écrit dans le message, « vendredi » ne suffit pas à
+  compter.
 - **Une demande, un service.** Un message qui mélange deux sujets est
   envoyé au service principal.
 - **Texte seul, en français.** Pas de pièce jointe, de photo ni de
@@ -369,6 +438,7 @@ src/aiguilleur/
   mots_cles.py    méthode 1
   voisins.py      méthode 2 (embeddings bge-m3 via Ollama)
   llm.py          méthode 3 (mistral via Ollama), extrait vérifié, méthode combinée
+  delais.py       échéances écrites et délais légaux, sans modèle
   evaluation.py   service juste, urgences repérées, fausses alertes
   __main__.py     ligne de commande
 tests/            tests unitaires (sans GPU ni modèle)
@@ -382,11 +452,11 @@ python -m pip install -e ".[dev]"
 python -m pytest --cov
 ```
 
-22 tests, sans GPU ni réseau : de faux clients remplacent Ollama, et le
+58 tests, sans GPU ni réseau : de faux clients remplacent Ollama, et le
 contrat avec lui (schéma, plafond de longueur, cache, requête d'embeddings)
 est vérifié sur des réponses simulées. La CI (Python 3.10 à 3.13) exécute
 aussi une analyse statique (pyflakes), une vérification des types (mypy) et
-exige au moins 85 % de couverture (88 % aujourd'hui).
+exige au moins 85 % de couverture (91 % aujourd'hui).
 
 ## Projets liés
 

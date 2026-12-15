@@ -31,6 +31,16 @@ def test_jour_du_message(texte, attendu):
     assert jour_du_message(texte, MARDI) == attendu
 
 
+def test_quantieme_sans_le_mois():
+    """« Nous sommes mardi 15 » : le mardi 15 le plus proche, daté au jour près."""
+    assert jour_du_message("Nous sommes mardi 15, que faire ?", date(2027, 1, 4)) == (MARDI, True)
+    assert jour_du_message("Nous sommes mardi 15 h, que faire ?", MARDI) == (MARDI, False)
+    texte = ("J'ai reçu vendredi 11 décembre une lettre qui refuse mon inscription sur la liste électorale. "
+             "Nous sommes mardi 15 : quel est le délai pour contester ?")
+    delai = delai_proche(texte, aujourd_hui=date(2027, 1, 4))
+    assert delai and delai.echeance == date(2026, 12, 16) and delai.restant == 1
+
+
 def test_annee_devinee_par_le_jour_de_la_semaine():
     # Le 10 décembre est un jeudi en 2026 ; le 15 janvier le plus proche est celui de 2027.
     assert jour_du_message("Je vous écris ce jeudi 10 décembre.", date(2027, 3, 1)) == (date(2026, 12, 10), True)

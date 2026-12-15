@@ -259,6 +259,13 @@ def jour_du_message(texte: str, repere: date) -> tuple[date | None, bool]:
         for motif, ecart in _RELATIVES:
             if re.search(rf"(?:{motif.pattern})(?: (?:soir|matin|midi|apres-midi))?\W{{0,3}}(?:le )?$", avant):
                 return jour - timedelta(days=ecart), True
+    # « Nous sommes mardi 15 », sans le mois : le mardi 15 le plus proche du repère.
+    m_jour = re.search(rf"(?:nous sommes|on est)(?: deja)? (?:le |ce )?({_JOUR}) (\d{{1,2}})\b(?! ?h|/|:\d)", plat)
+    if m_jour:
+        possibles = [d for n in range(-6, 7) if (p := _plus_mois(repere.replace(day=1), n))
+                     and (d := _date(p.year, p.month, int(m_jour.group(2)))) and d.weekday() == JOURS.index(m_jour.group(1))]
+        if possibles:
+            return min(possibles, key=lambda d: abs(d - repere)), True
     m_jour = re.search(rf"(?:nous sommes|on est)(?: deja)? (?:le |un |ce )?({_JOUR})\b", plat)
     decalage = 0
     if not m_jour:
