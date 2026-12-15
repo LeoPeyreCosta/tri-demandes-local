@@ -9,8 +9,10 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+from datetime import date
 from pathlib import Path
 
+from .delais import TrieurAvecDelais
 from .demandes import Demande, Trieur, lire_demandes
 from .evaluation import accord, details, evaluer, tableau_accord, tableau_comparatif, tableau_par_service
 from .llm import ClientOllama, TrieurCombine, TrieurLLM, TrieurLLMExemples
@@ -25,6 +27,12 @@ _CLIENTS: dict[tuple[str, str], ClientOllama] = {}
 
 
 def _trieur(nom: str, args: argparse.Namespace) -> Trieur:
+    """La méthode demandée, complétée par le calcul des délais (sauf ``--sans-delais``)."""
+    trieur = _methode(nom, args)
+    return trieur if args.sans_delais else TrieurAvecDelais(trieur, args.reception)
+
+
+def _methode(nom: str, args: argparse.Namespace) -> Trieur:
     if nom == "mots-cles":
         return TrieurMotsCles()
     if nom == "voisins":
@@ -101,6 +109,10 @@ def main(argv: list[str] | None = None) -> None:
     commun.add_argument("--modele", default="mistral", help="modèle Ollama (défaut : mistral)")
     commun.add_argument("--url", default="http://127.0.0.1:11434", help="adresse du serveur Ollama")
     commun.add_argument("--exemples", help="demandes déjà triées (JSONL ou CSV) pour la méthode « voisins »")
+    commun.add_argument("--sans-delais", action="store_true",
+                        help="ne pas signaler urgentes les demandes dont le délai expire dans les deux jours")
+    commun.add_argument("--reception", type=date.fromisoformat, metavar="AAAA-MM-JJ",
+                        help="jour de réception des demandes qui n'ont pas de colonne « reception »")
     sous = parser.add_subparsers(dest="commande", required=True)
 
     p = sous.add_parser("trier", parents=[commun], help="trier un fichier de demandes")

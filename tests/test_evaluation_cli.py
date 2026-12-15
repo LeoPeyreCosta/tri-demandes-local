@@ -79,9 +79,12 @@ def test_ligne_de_commande_trier(tmp_path):
 
 
 def test_ligne_de_commande_evaluer(capsys):
-    main(["evaluer", str(CORPUS / "developpement" / "demandes.jsonl"), "--methodes", "mots-cles"])
+    commande = ["evaluer", str(CORPUS / "developpement" / "demandes.jsonl"), "--methodes", "mots-cles"]
+    main(commande)
     sortie = capsys.readouterr().out
-    assert "| mots-clés |" in sortie and "| Urbanisme | 10 |" in sortie
+    assert "| mots-clés + délais |" in sortie and "| Urbanisme | 10 |" in sortie
+    main([*commande, "--sans-delais"])
+    assert "| mots-clés |" in capsys.readouterr().out
 
 
 def test_accord_entre_deux_methodes():
